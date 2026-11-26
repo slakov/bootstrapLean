@@ -53,7 +53,7 @@ theorem excess_eq_density {a b : Nat} (high : b≤a) (pos : 0<a+b) :
   have aa : ((a-b:Nat):Rat)+(b:Rat)=(a:Rat) := by exact_mod_cast Nat.sub_add_cancel high
   change p*V=(a:Rat) at hp
   change excess a b*V=((a-b:Nat):Rat) at he
-  have vs : V=(a:Rat)+b := Rat.natCast_add .. 
+  have vs : V=(a:Rat)+b := Rat.natCast_add ..
   have out : excess a b*V=(2*p-1)*V := by grind
   have vn : V≠0 := Rat.ne_of_gt (Rat.natCast_pos.mpr pos)
   simpa only [Rat.mul_div_cancel vn] using congrArg (fun z : Rat => z/V) out

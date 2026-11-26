@@ -79,7 +79,7 @@ theorem torus_wallis (K A : Nat) (hK : 0<K) (p : UnitReal) (compact : Compact p 
   let l:=2*d-(if n d=3 then 1 else 0)
   have raw:=bound a b law d (by omega) ready x
   let k:=(sites (n d) d).length
-  have eqk : k=(n d)^d:=sites_length .. 
+  have eqk : k=(n d)^d:=sites_length ..
   have bridge (I J : Nat):=probability_cut (a:=a) (b:=b) (k:=k) (l:=l) (K:=I) (J:=J) law.pos law.subcritical E
   dsimp only at bridge raw ⊢
   simp only [←eqk] at raw

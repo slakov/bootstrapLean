@@ -17,7 +17,7 @@ private theorem below_max (f : Nat → Nat) {i j : Nat} (h : i≤j) : f i≤fini
     exact Nat.le_refl _
   | succ j ih =>
     by_cases eq : i=j+1
-    · subst i; exact Nat.le_max_left .. 
+    · subst i; exact Nat.le_max_left ..
     · exact Nat.le_trans (ih (by omega)) (Nat.le_max_right ..)
 
 /-- Two-index convergence has a diagonal choice of inner cutoffs that

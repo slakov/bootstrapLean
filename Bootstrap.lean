@@ -55,6 +55,7 @@ import Bootstrap.EndpointLimit
 import Bootstrap.EndpointMedian
 import Bootstrap.EndpointReal
 import Bootstrap.EndpointVariance
+import Bootstrap.ExponentialFloor
 import Bootstrap.ExponentialTail
 import Bootstrap.FaceMaximum
 import Bootstrap.FaceRateLimit
@@ -96,6 +97,7 @@ import Bootstrap.Growth
 import Bootstrap.GrowthFailure
 import Bootstrap.GrowthHeight
 import Bootstrap.GrowthStep
+import Bootstrap.HeterogeneousRead
 import Bootstrap.Holder
 import Bootstrap.InternalFace
 import Bootstrap.InternalPacking
@@ -162,6 +164,7 @@ import Bootstrap.RealLeading
 import Bootstrap.RealLinear
 import Bootstrap.RealModerate
 import Bootstrap.RealOneScale
+import Bootstrap.RealOneScaleSharp
 import Bootstrap.RealOutward
 import Bootstrap.Rectangles
 import Bootstrap.RefinedAnalytic

@@ -168,7 +168,7 @@ theorem torus_late_infection_asymptotic (p : UnitReal) (pos : Above p 0) (n : Na
   let l:=2*d-(if n d=3 then 1 else 0)
   have raw:=bound a b law order d hd x
   let k:=(sites (n d) d).length
-  have eqk : k=(n d)^d:=sites_length .. 
+  have eqk : k=(n d)^d:=sites_length ..
   have bridge (I J : Nat):=probability_cut (a:=a) (b:=b) (k:=k) (l:=l) (K:=I) (J:=J) law.pos law.subcritical E
   dsimp only at bridge raw ⊢
   simp only [←eqk] at raw

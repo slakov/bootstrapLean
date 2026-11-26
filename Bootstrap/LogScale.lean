@@ -150,7 +150,7 @@ private theorem one_block {n r : Nat} (hn : 0<n) (hr : 0<r) :
   have xr : 0<(x:Rat) := Rat.natCast_pos.mpr xp
   have np : 0<(n:Rat) := Rat.natCast_pos.mpr hn
   have nr : (y:Rat) = ((n:Rat)+1)*(r:Rat) := by dsimp [y]; simp
-  have xr' : (x:Rat) = (n:Rat)*(r:Rat) := Rat.natCast_mul .. 
+  have xr' : (x:Rat) = (n:Rat)*(r:Rat) := Rat.natCast_mul ..
   have step (u : Nat) (hu : u≤r) :
       harmonic x+(u:Rat)*(1/(y:Rat))≤harmonic (x+u) ∧
       harmonic ((x-1)+u)≤harmonic (x-1)+(u:Rat)*(1/(x:Rat)) := by

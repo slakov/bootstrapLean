@@ -191,7 +191,7 @@ theorem uniform_sites (g : GridKind) (A B H : Nat) (ab : A<B) (hH : 0<H) (n : Na
         exact fun y v=>⟨binary_no_late (seedSet v) y,False.elim⟩
       change 2^(d/c)*boxLateWeight a b x≤firstRoundWeight boxAdj d x a b
       simp [zero]
-  
+
 
 /-- Proposition 2.5 at every real density in the strict-height-gap range,
 for either graph, including the binary box and all boundary sites. -/
@@ -236,7 +236,7 @@ theorem torus_first_binomial (p : UnitReal) (d n : Nat) (hn : 3≤n) :
   let adj:=torusAdj (d:=d) (n:=n)
   let E:=eventCount (firstEvent adj) (sites n d)
   have vp : 0<V:=Nat.pow_pos (by omega)
-  have card : k=V:=sites_length .. 
+  have card : k=V:=sites_length ..
   have len : 2*d+1≤V := by
     have aux (j : Nat) : 2*j+1≤3^j := by
       induction j with

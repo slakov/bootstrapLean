@@ -43,7 +43,7 @@ private theorem leaf {a b d n H g s : Nat} (hn : 3≤n) (hd : 0<d) (ha : 0<a)
       _ = _ := by rw [←rid,←Nat.mul_add]; congr 1; omega
   have comp : Z*(N-r+1+2*g)≤b*N := by
     have dec : Z*(N-r)+Z*r=Z*N := by rw [←Nat.mul_add,Nat.sub_add_cancel rN]
-    have whole : Z*N=a*N+b*N := Nat.add_mul .. 
+    have whole : Z*N=a*N+b*N := Nat.add_mul ..
     rw [show N-r+1+2*g=(N-r)+(1+2*g) by omega,Nat.mul_add]
     omega
   have sp : 2*(2*s)*N≤g*g := Nat.le_trans (Nat.mul_le_mul (by omega) (Nat.sub_le _ _)) spread

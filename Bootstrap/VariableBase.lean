@@ -24,7 +24,7 @@ theorem volume {n m k : Nat} (hk : k≤m) (hn : n≤2*m+2) :
     have endq : q*j≤m := Nat.div_mul_le_self m j
     calc
       _ ≤ ((4*(j+1))*(q+1))^j := Nat.pow_le_pow_left room j
-      _ = (4*(j+1))^j*(q+1)^j := Nat.mul_pow .. 
+      _ = (4*(j+1))^j*(q+1)^j := Nat.mul_pow ..
       _ ≤ (4*(j+1))^m*(2^q)^j := Nat.mul_le_mul (Nat.pow_le_pow_right (by omega) hk) (Nat.pow_le_pow_left base _)
       _ ≤ (4*(j+1))^m*2^m := by rw [←Nat.pow_mul]; exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide) endq)
       _ = _ := by rw [←Nat.mul_pow]; congr 1; dsimp only [j]; omega

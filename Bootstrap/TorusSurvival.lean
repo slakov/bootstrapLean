@@ -212,4 +212,3 @@ theorem uniform_failure (a b d n t M : Nat) (hd : 0 < d) (hn : 3 ≤ n) (ht : 0 
     _ = T^e*(n^d)^e := by rw [Nat.mul_pow,Nat.mul_comm]
 
 end Bootstrap.TorusSurvival
-

@@ -159,7 +159,7 @@ theorem scalar_room {a b K d L : Nat} (ha : 0<a) (hab : a<b)
     rw [Nat.one_pow]; apply (Nat.le_div_iff_mul_le lone).mpr; simpa using dl)
   have rs : r^2≤A*d*L := (root_spec _).1
   have rr : 4*r≤d := (Nat.pow_le_pow_iff_left (by decide : 2≠0)).mp (by
-    calc (4*r)^2 = 16*r^2 := Nat.mul_pow .. 
+    calc (4*r)^2 = 16*r^2 := Nat.mul_pow ..
          _ ≤ 16*(A*d*L) := Nat.mul_le_mul_left _ rs
          _ = ((16*a*(a+b))*L)*d := by dsimp only [A]; ac_rfl
          _ ≤ d*d := Nat.mul_le_mul_right _ small

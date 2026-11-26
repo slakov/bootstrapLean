@@ -66,7 +66,7 @@ theorem induction_step (a b k R : Nat) (ha : 0<a) (hR : 0<R)
   have qhi : q*A ≤ 4*C*V := by
     have h : (V/A+1)*A ≤ V+V := by rw [Nat.succ_mul]; have := Nat.div_mul_le_self V A; omega
     calc
-      _ = (2*C)*((V/A+1)*A) := Nat.mul_assoc .. 
+      _ = (2*C)*((V/A+1)*A) := Nat.mul_assoc ..
       _ ≤ (2*C)*(V+V) := Nat.mul_le_mul_left _ h
       _ = _ := by grind
   refine ⟨max m (q*m),by omega,?_⟩

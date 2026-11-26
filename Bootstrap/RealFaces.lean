@@ -89,7 +89,7 @@ theorem boundary (p : Name) (d n : Nat) (hn : 4≤n) (i : Nat) :
     have a' : (maxFailure a b j 0 m T:Rat)≤(rectangleFailure a b 0 T w:Rat) := by exact_mod_cast att
     have pos' := Rat.natCast_nonneg (a:=choose d j*2^(d-j))
     have t := Rat.mul_le_mul_of_nonneg_left (Rat.le_trans a' le') pos'
-    change ((choose d j*2^(d-j)*maxFailure a b j 0 m T:Nat):Rat)≤_ * (_*_) 
+    change ((choose d j*2^(d-j)*maxFailure a b j 0 m T:Nat):Rat)≤_ * (_*_)
     rw [Rat.natCast_mul]; grind only)
   change weight a b _ E*(a+b)^(T-n^d)≤positiveSum f d at raw
   have rat : ((weight a b _ E*(a+b)^(T-n^d):Nat):Rat)≤(positiveSum f d:Rat) := by exact_mod_cast raw

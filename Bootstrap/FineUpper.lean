@@ -130,7 +130,7 @@ theorem correction_loss (B : Nat) : ∃ D, ∀ d a b, D≤d → 0<a →
   have lb : 2*B+1≤l := largeL d (by omega)
   have wp : 0<w := by have hh := largeU d (by omega); simpa [w] using hh
   have hZ : 0<Z := by dsimp [Z]; omega
-  have vl : v≤l := Nat.sub_le .. 
+  have vl : v≤l := Nat.sub_le ..
   have ev : v+B=l := Nat.sub_add_cancel (by omega)
   have lg : l≤2*v := by omega
   have ⟨small,big⟩ := unit_window d (by omega) wp
