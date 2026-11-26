@@ -62,7 +62,7 @@ private theorem sum_append (xs ys : List Nat) : (xs++ys).sum = xs.sum+ys.sum := 
   | nil => simp
   | cons x xs ih => simp [ih, Nat.add_assoc]
 
-private theorem weighted_amgm
+theorem weighted_amgm
     (u v s t : Nat) : (u+v)^(u+v)*(s^u*t^v) ≤ (u*s+v*t)^(u+v) := by
   simpa only [List.length_append, List.length_replicate, sum_append, sum_replicate,
     product_append, product_replicate] using scaled_amgm (List.replicate u s ++ List.replicate v t)

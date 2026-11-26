@@ -62,6 +62,15 @@ theorem eval_unit {p : Rat} (hp : Unit p) {k : Nat} (E : Bits k → Prop) : Unit
   | zero => simp only [eval]; split <;> constructor <;> decide
   | succ k ih => exact blend_unit hp (ih _) (ih _)
 
+theorem eval_compl (p : Rat) (k : Nat) (E : Bits k → Prop) :
+    eval p k (fun s => ¬E s)=1-eval p k E := by
+  induction k with
+  | zero => by_cases h : E (fun i => Fin.elim0 i) <;> simp [eval,h] <;> grind
+  | succ k ih =>
+    change blend p (eval p k (fun u => ¬E (prepend false u))) (eval p k (fun u => ¬E (prepend true u)))=1-blend p _ _
+    rw [ih (fun u => E (prepend false u)),ih (fun u => E (prepend true u))]
+    unfold blend; grind
+
 theorem eval_eq_weight (a b k : Nat) (positive : 0 < a+b) (E : Bits k → Prop) :
     let p := (a:Rat)/((a+b:Nat):Rat)
     ((a+b:Nat):Rat)^k * eval p k E = (weight a b k E : Rat) := by
