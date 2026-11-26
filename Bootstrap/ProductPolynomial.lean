@@ -163,7 +163,7 @@ instance : Setoid Name := ⟨Same,⟨same_refl,fun h => same_symm h,fun h k => s
 /-- The real unit interval, as a quotient by equality of Cauchy limits. -/
 abbrev UnitReal := Quotient (inferInstance : Setoid Name)
 
-private noncomputable def blendName (p f g : Name) : Name where
+noncomputable def blendName (p f g : Name) : Name where
   val i := blend (p.val i) (f.val i) (g.val i)
   unit i := blend_unit (p.unit i) (f.unit i) (g.unit i)
   cauchy := by
@@ -179,7 +179,7 @@ private noncomputable def blendName (p f g : Name) : Name where
       (hG i j (by omega) (by omega))
     exact (show 4*(e/4)=e by rw [Rat.mul_comm]; exact Rat.div_mul_cancel (by decide)) ▸ h
 
-private noncomputable def atomName (v : Bool) : Name where
+noncomputable def atomName (v : Bool) : Name where
   val _ := if v then 1 else 0
   unit _ := by cases v <;> constructor <;> decide
   cauchy := by intro e he; exact ⟨0,fun i j _ _ => by unfold Close; grind⟩
@@ -195,7 +195,7 @@ theorem eventName_val (p : Name) (k : Nat) (E : Bits k → Prop) (i : Nat) :
   | zero => by_cases h : E (fun i => Fin.elim0 i) <;> simp [eventName,atomName,eval,h]
   | succ k ih => simp only [eventName,blendName,eval,ih]
 
-private theorem blend_same {p q f f' g g' : Name} (a : Same p q) (b : Same f f') (c : Same g g') :
+theorem blend_same {p q f f' g g' : Name} (a : Same p q) (b : Same f f') (c : Same g g') :
     Same (blendName p f g) (blendName q f' g') := by
   intro e he
   have pos : 0<e/4 := (Rat.lt_div_iff (by decide)).mpr (by simpa using he)

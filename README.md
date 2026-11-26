@@ -1,6 +1,12 @@
 # The tower transition in majority bootstrap percolation
 
-Lean 4 companion to the preprint by **Vyacheslav Koval and Yuval Peres**. The formalization starts with independent Bernoulli seeds on a finite graph and synchronous infection at threshold $d$. It proves the limiting critical density on tori and ordinary boxes, its second-order correction, and the height of the first crossing. At the ordinary-box endpoint $n=d$, it proves the Poisson law for empty corner edge-lines and derives the correction to the median from the filling probability. [Preprint](bootstrap-arxiv.tex) · [Correspondence by theorem number](docs/CORRESPONDENCE.md)
+Lean 4 companion to the preprint by **Vyacheslav Koval and Yuval Peres**. For a torus of side $n\ge 3$, let $H(n)$ be its base-two tower height and put $\rho=\min\{H(n)/d,1\}$. Theorem 1.1 gives $p_c=(1-\rho)/(2-\rho)+o(1)$ uniformly in the side. The same limit holds for ordinary boxes when $n\ge d$. At density $1/4$, Corollary 4.2 identifies the least crossing side $f_{1/4}(d)$ to second order,
+
+$$
+H(f_{1/4}(d))=\tfrac23 d-\tfrac23\sqrt{d\log d}+O\!\left(\sqrt{d/\log d}\right).
+$$
+
+The verification covers the general real-density results, including the refined critical curve and the Poisson law for empty corner edge-lines at the ordinary-box endpoint. [Preprint](bootstrap-arxiv.tex) · [Correspondence by theorem number](docs/CORRESPONDENCE.md)
 
 ## Reproduce the check
 
@@ -38,4 +44,4 @@ To inspect a theorem, open its linked module and search for the declaration name
 3. **Lower and upper bounds.** Outward witnesses and a multiscale rectangle cover obstruct infection below the transition. Above it, face models with independent private bits account for supports supplied by neighbouring sites. Short paths control persistent healthy components, and growth through successively larger rectangles transfers local estimates to filling of the box. [Witnesses](Bootstrap/OutwardProbability.lean) · [Cover](Bootstrap/SuperquadraticCover.lean) · [Faces](Bootstrap/Faces.lean) · [Growth](Bootstrap/NaturalGrowth.lean)
 4. **Refinement and inversion.** Binomial likelihood estimates retain the variance and the tail prefactor needed at the compensated threshold. The normalized lower and upper tests bracket the real critical density. The first-crossing argument bounds all smaller sides and exhibits a filling side, without requiring monotonicity in side length. [Lower test](Bootstrap/BalanceLower.lean) · [Upper test](Bootstrap/FineUpper.lean) · [Inversion](Bootstrap/FineCrossing.lean)
 
-The [analytic conventions](docs/ANALYTIC-CONVENTIONS.md) explain how to read the natural logarithm, square root, Wallis product, and asymptotic quantifiers in the Lean statements. The [theorem index](docs/CORRESPONDENCE.md) records the hypotheses and scope of the supporting results. When citing a verification, identify the Git commit as well as the paper version.
+The [analytic conventions](docs/ANALYTIC-CONVENTIONS.md) explain how to read the natural logarithm, square root, Wallis product, and asymptotic quantifiers in the Lean statements. The [theorem index](docs/CORRESPONDENCE.md) records the hypotheses and scope of the supporting results. For a citation, record the Git commit with the paper version. [Citation metadata](CITATION.cff)

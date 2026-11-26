@@ -30,16 +30,11 @@ private theorem real_tilt_step {l k r P W M t v T U : Nat} (rl : r≤l) (vp : 0<
     _ ≤ W^k*(V*B)^l := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left bound l)
     _ = _ := by rw [Nat.mul_pow V,split]; dsimp only [V,B]; ac_rfl
 
-/-- With T/U=1−η, the lower Finner bound at the unrounded tilt gives
-Pr[Z≤r]^k (T/U)^r ≤ (1−(1−T/U)μ/l)^l. -/
-theorem read_k_lower_finite (a b n l k r T U : Nat) (hk : 0<k) (rl : r≤l)
-    (tp : 0<T) (tu : T≤U) (mask : Fin l → Bits n) (I : Fin l → Bits n → Bool)
-    (dep : ∀ i, UsesOnly (mask i) (I i)) (read : ∀ j, ones l (fun i=>mask i j)≤k) :
-    let P := weight a b n (fun s => successes I s≤r)
-    let W := (a+b)^n
-    let M := meanNumerator a b I
+/-- Scalar removal of tilt rounding for any normalized finite product law. -/
+theorem lower_from_tilts (l k r T U P W M : Nat) (hk : 0<k) (rl : r≤l)
+    (tp : 0<T) (tu : T≤U)
+    (tilts : ∀ t u, t≤u → l^l*((P*(t^r*u^(l-r)))^k*W^l)≤W^k*(t^k*M+u^k*(l*W-M))^l) :
     (P^k*T^r)*(U*(l*W))^l ≤ W^k*U^r*(T*M+U*(l*W-M))^l := by
-  intro P W M
   apply remove_rounding (m:=k*r)
   intro j jp
   let z := max k j
@@ -62,7 +57,7 @@ theorem read_k_lower_finite (a b n l k r T U : Nat) (hk : 0<k) (rl : r≤l)
   have tv : t≤v := (Nat.pow_le_pow_iff_left (Nat.ne_of_gt hk)).mp
     (Nat.le_of_mul_le_mul_left (Nat.le_trans br (Nat.mul_le_mul_right _ tu)) up)
   have low := real_tilt_step (l:=l) (k:=k) (r:=r) (P:=P) (W:=W) (M:=M) rl vp br
-    (read_k_lower_mean a b n l k t v r hk tv rl mask I dep read)
+    (tilts t v tv)
   have high := Nat.pow_le_pow_left (Nat.le_of_lt hi) r
   refine ⟨t,Nat.le_trans (Nat.le_max_right ..) zt,?_⟩
   apply Nat.le_of_mul_le_mul_right (c:=(v^k)^r) _ (Nat.pow_pos (Nat.pow_pos vp))
@@ -70,6 +65,18 @@ theorem read_k_lower_finite (a b n l k r T U : Nat) (hk : 0<k) (rl : r≤l)
     _ = ((P^k*(t^k)^r)*(U*(l*W))^l)*(T*v^k)^r := by rw [Nat.mul_pow T,Nat.pow_mul]; ac_rfl
     _ ≤ (W^k*(v^k)^r*B^l)*(U*(t+1)^k)^r := Nat.mul_le_mul low high
     _ = _ := by rw [Nat.mul_pow U ((t+1)^k) r,Nat.pow_mul (t+1) k r]; dsimp only [B]; ac_rfl
+
+/-- With T/U=1−η, the lower Finner bound at the unrounded tilt gives
+Pr[Z≤r]^k (T/U)^r ≤ (1−(1−T/U)μ/l)^l. -/
+theorem read_k_lower_finite (a b n l k r T U : Nat) (hk : 0<k) (rl : r≤l)
+    (tp : 0<T) (tu : T≤U) (mask : Fin l → Bits n) (I : Fin l → Bits n → Bool)
+    (dep : ∀ i, UsesOnly (mask i) (I i)) (read : ∀ j, ones l (fun i=>mask i j)≤k) :
+    let P := weight a b n (fun s => successes I s≤r)
+    let W := (a+b)^n
+    let M := meanNumerator a b I
+    (P^k*T^r)*(U*(l*W))^l ≤ W^k*U^r*(T*M+U*(l*W-M))^l := by
+  exact lower_from_tilts _ _ _ _ _ _ _ _ hk rl tp tu (fun t u tv=>
+    read_k_lower_mean a b n l k t u r hk tv rl mask I dep read)
 
 private theorem harmonic_bounds {x : Nat} (xp : 0<x) (j : Nat) :
     let y := x+j
@@ -157,31 +164,26 @@ private theorem scalar_gaussian {v μ x y r l F : Rat}
   have discount := Rat.mul_le_mul_of_nonneg_right upper μp
   grind
 
-private theorem lower_core (a b n l k r T U : Nat) (mass : 0<a+b) (lp : 0<l) (hk : 0<k)
-    (rl : r≤l) (tp : 0<T) (tu : T≤U) (mask : Fin l → Bits n) (I : Fin l → Bits n → Bool)
-    (dep : ∀ i, UsesOnly (mask i) (I i)) (read : ∀ j, ones l (fun i=>mask i j)≤k)
-    (cut : r*U*(a+b)^n≤T*meanNumerator a b I) :
-    let P := weight a b n (fun s => successes I s≤r)
-    let W := (a+b)^n
-    let μ := (meanNumerator a b I:Rat)/(W:Rat)
+/-- Logarithmic Gaussian estimate implied by a normalized finite-tilt inequality. -/
+theorem lower_gaussian_from_finite (l k r T U P W M : Nat) (wp : 0<W) (lp : 0<l)
+    (tp : 0<T) (tu : T≤U) (bound : M≤l*W) (cut : r*U*W≤T*M)
+    (test : P^k*T^r*(U*(l*W))^l≤W^k*U^r*(T*M+U*(l*W-M))^l) :
+    let μ := (M:Rat)/(W:Rat)
     let η := 1-(T:Rat)/U
     P=0 ∨ ∀ J : Nat, 0<J →
       let F := (k:Rat)*(meshLog J W-meshLog J P)+((k:Rat)+r+l+2)*(1/(J:Rat))
       μ*η*η ≤ 2*F ∧ μ*η-(r:Rat)*(meshLog J U-meshLog J T)≤F := by
-  intro P W μ η
+  intro μ η
   by_cases zero : P=0
   · exact Or.inl zero
   right
   intro J jp
-  let M := meanNumerator a b I
   let A := U*(l*W)
   let B := T*M+U*(l*W-M)
   let v := (T:Rat)/U
   have pp := Nat.zero_lt_of_ne_zero zero
   have up : 0<U := by omega
-  have wp : 0<W := Nat.pow_pos mass
   have ap : 0<A := Nat.mul_pos up (Nat.mul_pos lp wp)
-  have bound : M≤l*W := meanNumerator_le_uniform a b n l W I (fun _ => weight_le_total ..)
   have sum := Nat.sub_add_cancel bound
   have price : B≤A := by
     change T*M+U*(l*W-M)≤U*(l*W)
@@ -193,7 +195,6 @@ private theorem lower_core (a b n l k r T U : Nat) (mass : 0<a+b) (lp : 0<l) (hk
            _ ≤ U*(l*W-M)+T*M := Nat.add_le_add_right (Nat.mul_le_mul_right _ tu) _
            _ = _ := Nat.add_comm _ _
     exact Nat.lt_of_lt_of_le (Nat.mul_pos tp (Nat.mul_pos lp wp)) h
-  have test := read_k_lower_finite a b n l k r T U hk rl tp tu mask I dep read
   change P^k*T^r*A^l≤W^k*U^r*B^l at test
   have mgf := tilt_log jp pp wp ap bp tp up test
   let x := meshLog J A-meshLog J B
@@ -237,6 +238,21 @@ private theorem lower_core (a b n l k r T U : Nat) (mass : 0<a+b) (lp : 0<l) (hk
   exact ⟨scalar_gaussian μp yp cutR lower upper mgf,by
     change μ*(1-v)-(r:Rat)*y≤_; change (l:Rat)*x-(r:Rat)*y≤_ at mgf; grind⟩
 
+private theorem lower_core (a b n l k r T U : Nat) (mass : 0<a+b) (lp : 0<l) (hk : 0<k)
+    (rl : r≤l) (tp : 0<T) (tu : T≤U) (mask : Fin l → Bits n) (I : Fin l → Bits n → Bool)
+    (dep : ∀ i, UsesOnly (mask i) (I i)) (read : ∀ j, ones l (fun i=>mask i j)≤k)
+    (cut : r*U*(a+b)^n≤T*meanNumerator a b I) :
+    let P := weight a b n (fun s => successes I s≤r)
+    let W := (a+b)^n
+    let μ := (meanNumerator a b I:Rat)/(W:Rat)
+    let η := 1-(T:Rat)/U
+    P=0 ∨ ∀ J : Nat, 0<J →
+      let F := (k:Rat)*(meshLog J W-meshLog J P)+((k:Rat)+r+l+2)*(1/(J:Rat))
+      μ*η*η ≤ 2*F ∧ μ*η-(r:Rat)*(meshLog J U-meshLog J T)≤F := by
+  exact lower_gaussian_from_finite l k r T U _ _ _ (Nat.pow_pos mass) lp tp tu
+    (meanNumerator_le_uniform a b n l _ I (fun _=>weight_le_total ..)) cut
+    (read_k_lower_finite a b n l k r T U hk rl tp tu mask I dep read)
+
 /-- The lower inequality in Eq. (read) at every rational relative
 shortfall. The logarithmic mesh error vanishes for fixed inputs. -/
 theorem read_k_lower_gaussian (a b n l k r T U : Nat) (mass : 0<a+b) (lp : 0<l) (hk : 0<k)
@@ -252,30 +268,21 @@ theorem read_k_lower_gaussian (a b n l k r T U : Nat) (mass : 0<a+b) (lp : 0<l) 
   · exact Or.inl z
   · exact Or.inr (fun J jp => (result J jp).1)
 
-/-- The optimal threshold-gap formulation removes the relative shortfall
-parameter entirely. For every real η with r≤(1−η)μ, one has
-η²μ≤(μ−r)²/μ. The right endpoint r=0 is included. -/
-theorem read_k_lower_optimal_gap (a b n l k r : Nat) (mass : 0<a+b) (lp : 0<l) (hk : 0<k)
-    (rl : r≤l) (mask : Fin l → Bits n) (I : Fin l → Bits n → Bool)
-    (dep : ∀ i, UsesOnly (mask i) (I i)) (read : ∀ j, ones l (fun i=>mask i j)≤k)
-    (cut : r*(a+b)^n≤meanNumerator a b I) :
-    let P := weight a b n (fun s => successes I s≤r)
-    let W := (a+b)^n
-    let μ := (meanNumerator a b I:Rat)/(W:Rat)
-    P=0 ∨ ∀ J : Nat, 0<J → (μ-r)*(μ-r) ≤ 2*μ*((k:Rat)*(meshLog J W-meshLog J P)+((k:Rat)+r+l+2)*(1/(J:Rat))) := by
-  intro P W μ
+/-- Gaussian estimate with optimized threshold, depending only on the finite tilt bounds. -/
+theorem lower_gap_from_finite (l k r P W M : Nat) (wp : 0<W) (lp : 0<l) (bound : M≤l*W) (cut : r*W≤M)
+    (finite : ∀ T U, 0<T → T≤U → (P^k*T^r)*(U*(l*W))^l≤W^k*U^r*(T*M+U*(l*W-M))^l) :
+    let μ := (M:Rat)/(W:Rat)
+    P=0 ∨ ∀ J : Nat, 0<J → (μ-r)*(μ-r)≤2*μ*((k:Rat)*(meshLog J W-meshLog J P)+((k:Rat)+r+l+2)*(1/(J:Rat))) := by
+  intro μ
   by_cases zero : P=0
   · exact Or.inl zero
   right; intro J jp
-  let M := meanNumerator a b I
   let F := (k:Rat)*(meshLog J W-meshLog J P)+((k:Rat)+r+l+2)*(1/(J:Rat))
-  have wp : 0<W := Nat.pow_pos mass
   have wr := Rat.natCast_pos.mpr wp
   have μe : μ*(W:Rat)=(M:Rat) := Rat.div_mul_cancel (Rat.ne_of_gt wr)
   have μp : 0≤μ := by apply Rat.le_of_mul_le_mul_right (c:=(W:Rat)) _ wr; rw [μe,Rat.zero_mul]; exact Rat.natCast_nonneg
   by_cases rz : r=0
-  · have h := (lower_core a b n l k r 1 2 mass lp hk rl (by decide) (by decide) mask I dep read
-      (by simp [rz])).resolve_left zero
+  · have h := (lower_gaussian_from_finite l k r 1 2 P W M wp lp (by decide) (by decide) bound (by simp [rz]) (finite 1 2 (by decide) (by decide))).resolve_left zero
     have base := (h J jp).2
     change μ*(1-(1:Rat)/2)-(r:Rat)*(meshLog J 2-meshLog J 1)≤F at base
     have hzero : (r:Rat)=0 := by exact_mod_cast rz
@@ -294,9 +301,9 @@ theorem read_k_lower_optimal_gap (a b n l k r : Nat) (mass : 0<a+b) (lp : 0<l) (
     have tp := Nat.mul_pos rp wp
     have mp : 0<M := Nat.lt_of_lt_of_le tp cut
     have budget : r*M*W ≤ (r*W)*M := Nat.le_of_eq (by ac_rfl)
-    have raw := (read_k_lower_gaussian a b n l k r (r*W) M mass lp hk rl tp cut mask I dep read budget).resolve_left zero
+    have raw := (lower_gaussian_from_finite l k r (r*W) M P W M wp lp tp cut bound budget (finite (r*W) M tp cut)).resolve_left zero
     let f := ((r*W:Nat):Rat)/(M:Rat)
-    have got := raw J jp
+    have got := (raw J jp).1
     change μ*(1-f)*(1-f)≤2*F at got
     have eq : f*(M:Rat)=((r*W:Nat):Rat) := Rat.div_mul_cancel (Rat.ne_of_gt (Rat.natCast_pos.mpr mp))
     rw [Rat.natCast_mul] at eq
@@ -309,7 +316,22 @@ theorem read_k_lower_optimal_gap (a b n l k r : Nat) (mass : 0<a+b) (lp : 0<l) (
     rw [←fr]
     grind
 
-private theorem fine_mesh (C : Nat) (e : Rat) (ep : 0<e) : ∃ D : Nat, ∀ J : Nat, D≤J → 0<J ∧ (C:Rat)*(1/(J:Rat))≤e := by
+/-- The optimal threshold-gap formulation removes the relative shortfall
+parameter entirely. For every real η with r≤(1−η)μ, one has
+η²μ≤(μ−r)²/μ. The right endpoint r=0 is included. -/
+theorem read_k_lower_optimal_gap (a b n l k r : Nat) (mass : 0<a+b) (lp : 0<l) (hk : 0<k)
+    (rl : r≤l) (mask : Fin l → Bits n) (I : Fin l → Bits n → Bool)
+    (dep : ∀ i, UsesOnly (mask i) (I i)) (read : ∀ j, ones l (fun i=>mask i j)≤k)
+    (cut : r*(a+b)^n≤meanNumerator a b I) :
+    let P := weight a b n (fun s => successes I s≤r)
+    let W := (a+b)^n
+    let μ := (meanNumerator a b I:Rat)/(W:Rat)
+    P=0 ∨ ∀ J : Nat, 0<J → (μ-r)*(μ-r) ≤ 2*μ*((k:Rat)*(meshLog J W-meshLog J P)+((k:Rat)+r+l+2)*(1/(J:Rat))) := by
+  exact lower_gap_from_finite l k r _ _ _ (Nat.pow_pos mass) lp
+    (meanNumerator_le_uniform a b n l _ I (fun _=>weight_le_total ..)) cut
+    (fun T U tp tu=>read_k_lower_finite a b n l k r T U hk rl tp tu mask I dep read)
+
+theorem read_fine_mesh (C : Nat) (e : Rat) (ep : 0<e) : ∃ D : Nat, ∀ J : Nat, D≤J → 0<J ∧ (C:Rat)*(1/(J:Rat))≤e := by
   have positive := Rat.num_nonneg.mpr (Rat.le_of_lt ep)
   have nz : e.num≠0 := fun bad => Rat.ne_of_gt ep (Rat.num_eq_zero.mp bad)
   have n : (1:Rat)≤(e.num:Rat) := by exact_mod_cast (show (1:Int)≤e.num by omega)
@@ -368,7 +390,7 @@ theorem read_k_lower_real (a b n l k r : Nat) (mass : 0<a+b) (lp : 0<l) (hk : 0<
   have pos : 0<δ := (Rat.lt_div_iff (by decide)).mpr (by simpa using ep)
   have split : δ*4=e := Rat.div_mul_cancel (by decide)
   obtain ⟨A,cut⟩ := cutoff δ pos
-  obtain ⟨B,mesh⟩ := fine_mesh (k+r+l+2) δ pos
+  obtain ⟨B,mesh⟩ := read_fine_mesh (k+r+l+2) δ pos
   refine ⟨A+B,fun i J hi hj => ?_⟩
   obtain ⟨jp,small⟩ := mesh J (by omega)
   have h := cut i (by omega)

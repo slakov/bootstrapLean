@@ -100,7 +100,7 @@ private theorem separate (a b l : Nat) (act : Bits l) (A B : Fin l → Nat)
       · rw [← h0, ← Nat.add_mul, Nat.pow_succ, Nat.add_comm b a]
         ac_rfl
 
-private theorem sparse_holder (a b X Y U V k l : Nat) (hk : 0<k)
+theorem sparse_holder (a b X Y U V k l : Nat) (hk : 0<k)
     (act : Bits l) (A B : Fin l → Nat) (hcount : ones l act ≤ k)
     (same : ∀ i, act i = false → A i=B i)
     (hx : X^k*U ≤ V*finProduct A) (hy : Y^k*U ≤ V*finProduct B) :

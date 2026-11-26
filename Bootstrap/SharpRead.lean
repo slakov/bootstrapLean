@@ -49,24 +49,14 @@ private theorem finite_tilt {l r k M W P t u : Nat} (hr : r≤l) (hw : 0<W) (hu 
     _ ≤ W^k*((U*W)*(l+r))^l := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left cap l)
     _ = _ := by rw [Nat.mul_pow (U*W),Nat.mul_pow U W,add]; dsimp only [c,U]; ac_rfl
 
-/-- The optimized finite Chernoff bound, with the rational factor
-(1+r/l)^l before comparison to the exponential. -/
-theorem read_k_upper_finite (a b n l k r : Nat) (hab : 0<a+b) (hk : 0<k) (hr : 0<r)
-    (hrl : r≤l) (mask : Fin l → Bits n) (I : Fin l → Bits n → Bool)
-    (dep : ∀ i, UsesOnly (mask i) (I i)) (read : ∀ j, ones l (fun i=>mask i j)≤k)
-    (gap : meanNumerator a b I≤r*(a+b)^n) :
-    let P := weight a b n (fun s => r≤successes I s)
-    let W := (a+b)^n
-    (P^k*(r*W)^r)*l^l ≤ (W^k*(meanNumerator a b I)^r)*(l+r)^l := by
-  intro P W
-  let M := meanNumerator a b I
-  have wp : 0<W := Nat.pow_pos hab
+/-- Scalar optimization of a read-k moment bound, for any finite product law. -/
+theorem upper_from_tilts (l k r P W M : Nat) (wp : 0<W) (hk : 0<k) (hr : 0<r)
+    (hrl : r≤l) (gap : M≤r*W) (markov : P*r≤M)
+    (tilts : ∀ t u, u≤t → l^l*((P*(t^r*u^(l-r)))^k*W^l)≤
+      W^k*(t^k*M+u^k*(l*W-M))^l) :
+    (P^k*(r*W)^r)*l^l≤(W^k*M^r)*(l+r)^l := by
   by_cases zero : M=0
-  · have markov : P*r≤M := by
-      change P*r≤meanNumerator a b I
-      rw [meanNumerator_eq_expectation a b n l I]
-      exact weighted_markov a b n _ _ _ (fun _ h=>h)
-    have pzero := (Nat.mul_eq_zero.mp (show P*r=0 by omega)).resolve_right (Nat.ne_of_gt hr)
+  · have pzero := (Nat.mul_eq_zero.mp (show P*r=0 by omega)).resolve_right (Nat.ne_of_gt hr)
     rw [pzero,Nat.zero_pow hk]; simp
   change (P^k*(r*W)^r)*l^l≤(W^k*M^r)*(l+r)^l
   apply remove_rounding (m:=k*r)
@@ -85,7 +75,7 @@ theorem read_k_upper_finite (a b n l k r : Nat) (hab : 0<a+b) (hk : 0<k) (hr : 0
     · omega
   refine ⟨t,Nat.le_trans (Nat.le_max_left ..) vt,?_⟩
   have low := finite_tilt hrl wp vp (by simpa only [Nat.mul_comm M] using lo)
-    (read_k_upper_mean a b n l k t v r hk vt mask I dep read)
+    (tilts t v vt)
   have high : ((r*W)*(v^k))^r≤(M*(t+1)^k)^r :=
     Nat.pow_le_pow_left (Nat.le_trans (Nat.le_of_eq (Nat.mul_comm ..)) (Nat.le_of_lt hi)) _
   apply Nat.le_of_mul_le_mul_right (c:=(v^k)^r) _ (Nat.pow_pos (Nat.pow_pos vp))
@@ -94,6 +84,20 @@ theorem read_k_upper_finite (a b n l k r : Nat) (hab : 0<a+b) (hk : 0<k) (hr : 0
     _ = ((P^k*(t^k)^r)*l^l)*((r*W)*v^k)^r := by rw [Nat.mul_pow (r*W),Nat.pow_mul]; ac_rfl
     _ ≤ ((W^k*(l+r)^l)*(v^k)^r)*(M*(t+1)^k)^r := Nat.mul_le_mul low high
     _ = _ := by rw [Nat.mul_pow M,Nat.pow_mul]; ac_rfl
+
+/-- The optimized finite Chernoff bound, with the rational factor
+(1+r/l)^l before comparison to the exponential. -/
+theorem read_k_upper_finite (a b n l k r : Nat) (hab : 0<a+b) (hk : 0<k) (hr : 0<r)
+    (hrl : r≤l) (mask : Fin l → Bits n) (I : Fin l → Bits n → Bool)
+    (dep : ∀ i, UsesOnly (mask i) (I i)) (read : ∀ j, ones l (fun i=>mask i j)≤k)
+    (gap : meanNumerator a b I≤r*(a+b)^n) :
+    let P := weight a b n (fun s => r≤successes I s)
+    let W := (a+b)^n
+    (P^k*(r*W)^r)*l^l ≤ (W^k*(meanNumerator a b I)^r)*(l+r)^l := by
+  intro P W
+  apply upper_from_tilts _ _ _ _ _ _ (Nat.pow_pos hab) hk hr hrl gap
+  · rw [meanNumerator_eq_expectation]; exact weighted_markov a b n _ _ _ (fun _ h=>h)
+  · exact fun t u htu=>read_k_upper_mean a b n l k t u r hk htu mask I dep read
 
 /-- Finite Euler majorant for the upper read-k bound. The per-indicator
 Bernoulli upper envelope B may exceed the actual mean of any indicator. -/

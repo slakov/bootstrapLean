@@ -55,6 +55,7 @@ import Bootstrap.EndpointLimit
 import Bootstrap.EndpointMedian
 import Bootstrap.EndpointReal
 import Bootstrap.EndpointVariance
+import Bootstrap.ExponentialTail
 import Bootstrap.FaceMaximum
 import Bootstrap.FaceRateLimit
 import Bootstrap.FaceSurvival
@@ -159,6 +160,7 @@ import Bootstrap.RealLate
 import Bootstrap.RealLateDensity
 import Bootstrap.RealLeading
 import Bootstrap.RealLinear
+import Bootstrap.RealModerate
 import Bootstrap.RealOneScale
 import Bootstrap.RealOutward
 import Bootstrap.Rectangles

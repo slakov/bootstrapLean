@@ -18,7 +18,7 @@ private theorem weighted_switch (a b n : Nat) (I : Bits n → Bool) (t u : Nat) 
     simp only [Nat.mul_add]
     ac_rfl
 
-private theorem count_product (l t u : Nat) (bits : Bits l) :
+theorem count_product (l t u : Nat) (bits : Bits l) :
     finProduct (fun i => if bits i then t else u) = t^(ones l bits)*u^(l-ones l bits) := by
   rw [← atom_eq]
   induction l with
@@ -66,7 +66,7 @@ theorem read_k_generating_bound (a b n l k t u : Nat) (hk : 0<k)
     cases h : I i s <;> simp [F,h]
   simpa only [left,right] using H
 
-private theorem tilt_up {l t u r z : Nat} (htu : u≤t) (hr : r≤z) (hz : z≤l) :
+theorem tilt_up {l t u r z : Nat} (htu : u≤t) (hr : r≤z) (hz : z≤l) :
     t^r*u^(l-r) ≤ t^z*u^(l-z) := by
   have hp := Nat.pow_le_pow_left htu (z-r)
   calc
@@ -110,30 +110,30 @@ theorem read_k_lower_tail (a b n l k t u r : Nat) (hk : 0<k) (htu : t≤u) (hr :
         u^k * weight a b n (fun s => I i s=false)) :=
   read_k_tail a b n l k t u hk mask I dep read _ _ (fun _ h => tilt_down htu h hr)
 
-private def functionSum {l : Nat} (f : Fin l → Nat) := (List.ofFn f).sum
+def functionSum {l : Nat} (f : Fin l → Nat) := (List.ofFn f).sum
 
-private theorem sum_succ (f : Fin (l+1) → Nat) :
+theorem functionSum_succ (f : Fin (l+1) → Nat) :
     functionSum f = f 0 + functionSum (fun i : Fin l => f i.succ) := by
   simp [functionSum,List.ofFn_succ]
 
-private theorem sum_add {l : Nat} (f g : Fin l → Nat) :
+theorem functionSum_add {l : Nat} (f g : Fin l → Nat) :
     functionSum (fun i=>f i+g i) = functionSum f + functionSum g := by
   induction l with
   | zero => simp [functionSum]
   | succ l ih =>
-    rw [sum_succ, sum_succ f, sum_succ g, ih (fun i=> f i.succ) (fun i=>g i.succ)]
+    rw [functionSum_succ, functionSum_succ f, functionSum_succ g, ih (fun i=> f i.succ) (fun i=>g i.succ)]
     omega
 
-private theorem sum_mul {l : Nat} (c : Nat) (f : Fin l → Nat) :
+theorem functionSum_mul {l : Nat} (c : Nat) (f : Fin l → Nat) :
     functionSum (fun i=>c*f i) = c*functionSum f := by
   induction l with
   | zero => simp [functionSum]
-  | succ l ih => rw [sum_succ, sum_succ f, ih (fun i=>f i.succ), Nat.mul_add]
+  | succ l ih => rw [functionSum_succ, functionSum_succ f, ih (fun i=>f i.succ), Nat.mul_add]
 
-private theorem sum_const (l c : Nat) : functionSum (fun _ : Fin l=>c) = l*c := by
+theorem functionSum_const (l c : Nat) : functionSum (fun _ : Fin l=>c) = l*c := by
   induction l with
   | zero => simp [functionSum]
-  | succ l ih => rw [sum_succ,ih,Nat.succ_mul,Nat.add_comm]
+  | succ l ih => rw [functionSum_succ,ih,Nat.succ_mul,Nat.add_comm]
 
 /-- `W` times the expected number of successful tests, with `W=(a+b)^n`. -/
 noncomputable def meanNumerator (a b : Nat) (I : Fin l → Bits n → Bool) : Nat :=
@@ -146,7 +146,7 @@ theorem meanNumerator_le_uniform (a b n l R : Nat) (I : Fin l → Bits n → Boo
   | zero => simp [meanNumerator,functionSum]
   | succ l ih =>
     change functionSum (fun i : Fin (l+1) => weight a b n (fun s=>I i s=true)) ≤ _
-    rw [sum_succ, Nat.succ_mul, Nat.add_comm (l*R) R]
+    rw [functionSum_succ, Nat.succ_mul, Nat.add_comm (l*R) R]
     exact Nat.add_le_add (h 0) (ih (fun i=>I i.succ) (fun i=>h i.succ))
 
 private theorem value_add (a b n : Nat) (F G : Bits n → Nat) :
@@ -173,7 +173,7 @@ theorem meanNumerator_eq_expectation (a b n l : Nat) (I : Fin l → Bits n → B
     have he : successes I = fun s => (if I 0 s then 1 else 0) + successes J s := rfl
     rw [he, value_add, weighted_switch a b n (I 0)]
     change functionSum (fun i : Fin (l+1)=>weight a b n (fun s=>I i s=true)) = _
-    rw [sum_succ, ← ih J]
+    rw [functionSum_succ, ← ih J]
     simp [meanNumerator,J]
 
 private theorem aggregate_marginals (a b n l k t u : Nat) (I : Fin l → Bits n → Bool) :
@@ -189,8 +189,8 @@ private theorem aggregate_marginals (a b n l k t u : Nat) (I : Fin l → Bits n 
     dsimp only [yes,no]
     rw [he, weight_add_compl]
   have total : functionSum yes + functionSum no = l*(a+b)^n := by
-    rw [← sum_add]
-    simp only [one, sum_const]
+    rw [← functionSum_add]
+    simp only [one, functionSum_const]
   have hn : functionSum no = l*(a+b)^n - functionSum yes := by omega
   let C := fun i=> t^k*yes i + u^k*no i
   have hg := scaled_amgm (List.ofFn C)
@@ -198,7 +198,7 @@ private theorem aggregate_marginals (a b n l k t u : Nat) (I : Fin l → Bits n 
   change l^l * finProduct C ≤ (functionSum C)^l at hg
   have hsum : functionSum C = t^k*functionSum yes + u^k*(l*(a+b)^n-functionSum yes) := by
     dsimp only [C]
-    rw [sum_add, sum_mul, sum_mul, hn]
+    rw [functionSum_add, functionSum_mul, functionSum_mul, hn]
   rw [hsum] at hg
   exact hg
 

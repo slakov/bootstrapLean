@@ -103,7 +103,7 @@ theorem residual_bound (a b d n lo K : Nat) (hn : 4≤n) :
   change _ * (a+b)^(T-n^d) ≤ lowSum d a b m T lo K + highSum d a b m T K
   apply Nat.le_trans (Nat.mul_le_mul_right _ bound)
   unfold lowSum highSum
-  rw [←sum_add,sum_mul]
+  rw [←sum_add,Faces.sum_mul]
   apply sum_le
   intro j _ hj
   by_cases lo' : lo≤j
@@ -124,7 +124,7 @@ private theorem transfer_sum (a b u v d m T : Nat) (keep : Nat → Prop) [Decida
     (order : (u+v)*a ≤ (a+b)*u) (hT : (2*m+2)^d≤T) :
     positiveSum (fun j => choose d j * 2^(d-j) * (if keep j then maxFailure u v j 0 m T else 0)) d * (a+b)^T ≤
     positiveSum (fun j => choose d j * 2^(d-j) * (if keep j then maxFailure a b j 0 m T else 0)) d * (u+v)^T := by
-  rw [sum_mul,sum_mul]
+  rw [Faces.sum_mul,Faces.sum_mul]
   apply sum_le
   intro j _ hj
   by_cases h : keep j
