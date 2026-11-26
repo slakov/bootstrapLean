@@ -1,0 +1,22 @@
+name: Verify Lean proofs
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Check that every proof is in the default build
+        run: python3 scripts/check_imports.py
+      - name: Build every proof and audit its axioms
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
+        with:
+          auto-config: 'false'
+          build: 'true'
+          use-github-cache: 'false'
+          use-mathlib-cache: 'false'

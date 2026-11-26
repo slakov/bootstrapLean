@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Cite the accompanying preprint and record the Git commit used to verify it."
+type: software
+title: "Lean companion to The tower transition in majority bootstrap percolation"
+authors:
+  - name: "bootstrapLean contributors"
+repository-code: "https://github.com/slakov/bootstrapLean"
+preferred-citation:
+  type: report
+  title: "The tower transition in majority bootstrap percolation"
+  authors:
+    - given-names: "Vyacheslav"
+      family-names: "Koval"
+    - given-names: "Yuval"
+      family-names: "Peres"
