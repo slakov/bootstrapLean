@@ -120,6 +120,7 @@ import Bootstrap.Mean
 import Bootstrap.MedianCalibration
 import Bootstrap.MillsRatio
 import Bootstrap.ModerateAsymptotic
+import Bootstrap.ModerateCut
 import Bootstrap.ModerateTail
 import Bootstrap.Multiscale
 import Bootstrap.NaturalGrowth
@@ -142,7 +143,10 @@ import Bootstrap.RateAlgebra
 import Bootstrap.ReadChernoff
 import Bootstrap.ReadLower
 import Bootstrap.RealAspect
+import Bootstrap.RealBinomial
+import Bootstrap.RealBoundedDeviation
 import Bootstrap.RealCover
+import Bootstrap.RealCoverSharp
 import Bootstrap.RealCritical
 import Bootstrap.RealDensity
 import Bootstrap.RealFaces

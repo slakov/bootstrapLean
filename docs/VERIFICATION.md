@@ -14,7 +14,7 @@ lake clean
 lake build
 ```
 
-The import check compares the proof sources on disk with the imports in the root module. A clean build elaborates the proofs and has Lean’s kernel check the resulting declarations. The final command in the root module collects transitive axiom dependencies from the checked environment, using the defining module to include private theorem names. It rejects new project axioms even if no result uses them. The shared dependency traversal checks the allowlist once per visited dependency. [Build entry point](../Bootstrap.lean)
+The import check compares the proof sources on disk with the imports in the root module. The correspondence check reads the manuscript’s numbered theorem environments and verifies that the index links point to each statement and to the named Lean declarations. A clean build elaborates the proofs with warnings treated as errors and has Lean’s kernel check the resulting declarations. The final command in the root module collects transitive axiom dependencies from the checked environment, using the defining module to include private theorem names. It rejects new project axioms even if no result uses them. [Build entry point](../Bootstrap.lean)
 
 The audit accepts the three Lean foundations `propext`, `Classical.choice`, and `Quot.sound`. It counts theorem declarations, including generated helpers. Its output is a check of the compiled formal statements. The [correspondence table](CORRESPONDENCE.md) explains their mathematical relationship to the preprint.
 
@@ -32,5 +32,7 @@ import Bootstrap.RefinedAnalytic
 ## Validation
 
 Two separate negative checks exercised the audit during preparation. A private test theorem containing a proof placeholder failed on `sorryAx`. An unused test axiom failed the project-axiom check. Both tests used temporary modules outside the submitted proof tree.
+
+Independent `#print axioms` queries for `RealCritical.uniform_critical`, `RefinedCritical.analytic_uniform`, `FineCrossing.analytic_height_squared`, and `EndpointMedian.diagonal_median` each reported exactly `[propext, Classical.choice, Quot.sound]`. The import checker rejected a temporary module missing from the entry point, and the index checker rejected a deliberately shifted manuscript link.
 
 [GitHub Actions](../.github/workflows/verify.yml) repeats the import and build checks on pushes and pull requests. The workflow uses a fresh runner, pinned actions, the project toolchain, and read-only repository permissions.
