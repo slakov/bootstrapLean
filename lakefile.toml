@@ -1,6 +1,7 @@
 name = "bootstrap"
 version = "0.1.0"
 defaultTargets = ["Bootstrap"]
+leanOptions = { warningAsError = true }
 
 [[lean_lib]]
 name = "Bootstrap"

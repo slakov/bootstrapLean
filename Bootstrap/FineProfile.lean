@@ -28,10 +28,10 @@ theorem survivor_mono {k n ell : Nat} (a b u v t : Nat)
   rw [Nat.mul_comm _ ((a+b)^N), Nat.mul_comm _ ((u+v)^N)]
   omega
 
-theorem sparse_reference (u v : Nat) (hu : 0<u) :
-    ∃ J, ∀ k ell m a b, J≤k → (a+b)*u≤(u+v)*a → 100*k*(u+v)^2≤u^2*(k+ell) →
+theorem sparse_reference_wide (u v : Nat) (hu : 0<u) :
+    ∃ J, ∀ k ell m a b, J≤k → (a+b)*u≤(u+v)*a → 25*k*(u+v)^2≤u^2*(k+ell) →
       LocalTest a b k ell m := by
-  obtain ⟨c,hc,h⟩ := private_sparse u v hu
+  obtain ⟨c,hc,h⟩ := private_sparse_wide u v hu
   obtain ⟨J,pay⟩ := Absorb.linear_le_two_pow 64 (16*c) (by omega)
   refine ⟨J+1,?_⟩
   intro k ell m a b cutoff density thin
@@ -60,6 +60,14 @@ theorem sparse_reference (u v : Nat) (hu : 0<u) :
       _ ≤ (modelWeight u v P*(a+b)^N)*M := Nat.mul_le_mul_right _ up
       _ = (a+b)^N*(M*modelWeight u v P) := by ac_rfl
       _ ≤ _ := Nat.mul_le_mul_left _ old
+
+theorem sparse_reference (u v : Nat) (hu : 0<u) :
+    ∃ J, ∀ k ell m a b, J≤k → (a+b)*u≤(u+v)*a → 100*k*(u+v)^2≤u^2*(k+ell) →
+      LocalTest a b k ell m := by
+  obtain ⟨J,apply⟩ := sparse_reference_wide u v hu
+  refine ⟨J,?_⟩
+  intro k ell m a b cutoff den narrow
+  exact apply k ell m a b cutoff den (Nat.le_trans (Nat.mul_le_mul_right _ (by omega : 25*k≤100*k)) narrow)
 
 theorem sparse_local (K : Nat) (hK : 0<K) :
     ∃ J, ∀ k ell m a b, J≤k → 0<a → a+b≤K*a → 100*K^2*k≤k+ell →

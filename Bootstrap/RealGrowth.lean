@@ -130,4 +130,32 @@ theorem growth (u v : Nat) (hu : 0<u) :
   refine ⟨first (fun i => by obtain ⟨a,b,pos,rep,x,_⟩ := bounds i; exact ⟨a,b,pos,rep,x⟩),?_⟩
   exact lift n R (5*d*n) rp (Nat.le_refl _) (fun i => by obtain ⟨a,b,pos,rep,_,y⟩ := bounds i; exact ⟨a,b,pos,rep,y⟩)
 
+/-- The dimension cutoff is uniform for all p bounded below by any
+fixed positive real parameter. -/
+theorem growth_real (pMin : UnitReal) (positive : Above pMin 0) :
+    ∃ D₀, ∀ d S, D₀≤d → 1000*d≤S → ∀ p : UnitReal, Le pMin p →
+    ∀ (base : Nat → Nat → Prop) [DecidableRel base], (∀ ell, base 0 ell) →
+    (∀ k ell, k+ell≤d → base k ell → ∀ w : Fin k→Fin (S+1),
+      RealBound (probability p _ (RealFixedRate.failure ell w)) 1 (100*d)) →
+    ∀ k ell n, k+ell≤d → let R := radius d S (Growth.stepsToBase base k ell)
+      R≤n →
+      (∀ w : Fin k→Fin (R+1), RealBound (probability p _ (RealFixedRate.failure ell w)) 1 (100*d)) ∧
+      ∀ w : Fin k→Fin (n+1), RealBound (probability p _ (RealFixedRate.failure ell w)) R (5*d*n) := by
+  obtain ⟨i,ipos⟩ := RealLinear.first_positive pMin positive
+  let I := RealLinear.realIntervals pMin
+  let u := I.index i
+  let v := 2^i-u
+  have fit := I.fit i
+  change u<2^i at fit
+  have hu : 0<u := ipos
+  have tot : u+v=2^i := Nat.add_sub_of_le (Nat.le_of_lt fit)
+  have low := (RealLinear.real_brackets pMin i).1
+  have same : frac u v=Dyadic.lower I i := by unfold frac Dyadic.lower; rw [tot]
+  have lo : Le (rat u v (by omega)) pMin := by
+    change Le (ofRat (Dyadic.lower I i) _) pMin at low
+    unfold rat
+    simpa only [same] using low
+  obtain ⟨D,apply⟩ := growth u v hu
+  exact ⟨D,fun d S large wide p pp => apply d S large wide p (le_trans lo pp)⟩
+
 end Bootstrap.RealGrowth

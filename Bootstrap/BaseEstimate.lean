@@ -364,8 +364,8 @@ theorem independent_box_base (a b f : Nat) (ha : 0<a) (hf : 0<f) :
 
 /-- The paper's small-k condition k ≤ p²(k+ℓ)/100 leaves a linear excess
 even if all physical neighbours are ignored. -/
-theorem private_sparse (a b : Nat) (ha : 0<a) :
-    ∃ c, 0<c ∧ ∀ k n ell, 100*k*(a+b)^2 ≤ a^2*(k+ell) →
+theorem private_sparse_wide (a b : Nat) (ha : 0<a) :
+    ∃ c, 0<c ∧ ∀ k n ell, 25*k*(a+b)^2 ≤ a^2*(k+ell) →
     ∀ (F : Site k n → Prop) (x : Site k n), F x →
       2^((k+ell)/c)*modelWeight a b (fun bits => ¬faceProcess F bits 1 (physical ell x)) ≤
         (a+b)^(inputCount k n ell) := by
@@ -376,14 +376,14 @@ theorem private_sparse (a b : Nat) (ha : 0<a) :
   let S := k+ell
   have hZ : 0<Z := by dsimp[Z]; omega
   have haZ : a≤Z := by dsimp[Z]; omega
-  have hthin : (100*Z)*k ≤ a*S := by
+  have hthin : (25*Z)*k ≤ a*S := by
     apply Nat.le_of_mul_le_mul_left (c := Z) _ hZ
     calc
-      _ = 100*k*(a+b)^2 := by dsimp[Z]; simp only [Nat.pow_succ,Nat.pow_zero,Nat.one_mul]; ac_rfl
+      _ = 25*k*(a+b)^2 := by dsimp[Z]; simp only [Nat.pow_succ,Nat.pow_zero,Nat.one_mul]; ac_rfl
       _ ≤ _ := h
       _ = a*(a*S) := by dsimp[S]; simp only [Nat.pow_succ,Nat.pow_zero,Nat.one_mul]; ac_rfl
       _ ≤ _ := Nat.mul_le_mul_right _ haZ
-  have hthin' : 4*(Z*k) ≤ a*S := Nat.le_trans (Nat.mul_le_mul_right _ (by decide : 4≤100))
+  have hthin' : 4*(Z*k) ≤ a*S := Nat.le_trans (Nat.mul_le_mul_right _ (by decide : 4≤25))
     (by simpa only [Nat.mul_assoc] using hthin)
   let gap := a*ell-Z*k
   have haS : a*S=a*k+a*ell := Nat.mul_add _ _ _
@@ -400,6 +400,16 @@ theorem private_sparse (a b : Nat) (ha : 0<a) :
     rw [eq] at he; omega
   exact Nat.le_trans (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by decide) hd)) raw
 
+
+theorem private_sparse (a b : Nat) (ha : 0<a) :
+    ∃ c, 0<c ∧ ∀ k n ell, 100*k*(a+b)^2 ≤ a^2*(k+ell) →
+    ∀ (F : Site k n → Prop) (x : Site k n), F x →
+      2^((k+ell)/c)*modelWeight a b (fun bits => ¬faceProcess F bits 1 (physical ell x)) ≤
+        (a+b)^(inputCount k n ell) := by
+  obtain ⟨c,hc,apply⟩ := private_sparse_wide a b ha
+  refine ⟨c,hc,?_⟩
+  intro k n ell narrow
+  exact apply k n ell (Nat.le_trans (Nat.mul_le_mul_right _ (by omega : 25*k≤100*k)) narrow)
 
 /-- The volume factor of a linear-side rectangle is absorbed in its
 diameter exponent. The resulting base side may be any sufficiently large

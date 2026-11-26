@@ -122,17 +122,17 @@ def Local (a b k ell m : Nat) : Prop :=
 p≥u/(u+v). The starting error is at most 4^(-100d) at each base pair.
 The ordinary box has failure probability at most 4^(-d) at the radius
 selected by the profile potential. -/
-theorem selected (u v s₀ : Nat) (hu : 0<u) :
+theorem selected_wide (u v s₀ : Nat) (hu : 0<u) :
     ∃ C D, 0<C ∧ ∀ d n a b J, D≤d → 0<a → (a+b)*u≤(u+v)*a →
       ∀ (B : Nat → Nat → Prop) [DecidableRel B], (∀ ell, B 0 ell) →
       (∀ j, j≤d → stepsToBase B j 0≤J) →
-      (∀ k ell, k+ell≤d → s₀<k+ell → 2≤k → u^2*(k+ell)≤100*k*(u+v)^2 →
+      (∀ k ell, k+ell≤d → s₀<k+ell → 2≤k → u^2*(k+ell)≤25*k*(u+v)^2 →
         B k ell → Local a b k ell (C*d)) →
       (∀ k ell T, k+ell≤d → B k ell → (ell+1)*(2*(C*d)+2)^k≤T →
         maxFailure a b k ell (C*d) T*4^(100*d) ≤ (a+b)^T) ∧
       (GrowthHeight.radius d (C*d) J+2≤n →
         weight a b (sites n d).length (fun s=>¬fillEvent boxAdj s)*4^d ≤ (a+b)^(n^d)) := by
-  obtain ⟨I,thin⟩ := FineProfile.sparse_reference u v hu
+  obtain ⟨I,thin⟩ := FineProfile.sparse_reference_wide u v hu
   let k₀ := I+s₀+1024
   let K := u+v
   have hK : 0<K := by dsimp [K]; omega
@@ -152,7 +152,7 @@ theorem selected (u v s₀ : Nat) (hu : 0<u) :
       simpa only [show (4:Nat)=2^2 by decide,←Nat.pow_mul,show 2*(100*d)=100*(2*d) by omega] using test
     have big : 1024≤k ∧ I≤k ∧ s₀<k+ell := by dsimp [k₀] at low; omega
     have localTest : Local a b k ell S := by
-      by_cases regular : u^2*(k+ell)≤100*k*(u+v)^2
+      by_cases regular : u^2*(k+ell)≤25*k*(u+v)^2
       · exact loc k ell dim big.2.2 (by omega) regular hit
       obtain ⟨t,M,ht,rate',test⟩ := thin k ell S a b big.2.1 density (by omega)
       refine ⟨t,ht,?_⟩
@@ -170,6 +170,22 @@ theorem selected (u v s₀ : Nat) (hu : 0<u) :
       exact Nat.le_trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by decide : 2≤4) _)) z)
     dep side
   simpa only [show (4:Nat)=2^2 by decide,←Nat.pow_mul] using run
+
+theorem selected (u v s₀ : Nat) (hu : 0<u) :
+    ∃ C D, 0<C ∧ ∀ d n a b J, D≤d → 0<a → (a+b)*u≤(u+v)*a →
+      ∀ (B : Nat → Nat → Prop) [DecidableRel B], (∀ ell, B 0 ell) →
+      (∀ j, j≤d → stepsToBase B j 0≤J) →
+      (∀ k ell, k+ell≤d → s₀<k+ell → 2≤k → u^2*(k+ell)≤100*k*(u+v)^2 →
+        B k ell → Local a b k ell (C*d)) →
+      (∀ k ell T, k+ell≤d → B k ell → (ell+1)*(2*(C*d)+2)^k≤T →
+        maxFailure a b k ell (C*d) T*4^(100*d) ≤ (a+b)^T) ∧
+      (GrowthHeight.radius d (C*d) J+2≤n →
+        weight a b (sites n d).length (fun s=>¬fillEvent boxAdj s)*4^d ≤ (a+b)^(n^d)) := by
+  obtain ⟨C,D,cp,apply⟩ := selected_wide u v s₀ hu
+  refine ⟨C,D,cp,?_⟩
+  intro d n a b J large ap density B inst zero dep loc
+  exact apply d n a b J large ap density B zero dep (fun k ell dim high big regular hit =>
+    loc k ell dim high big (Nat.le_trans regular (Nat.mul_le_mul_right _ (by omega : 25*k≤100*k))) hit)
 
 theorem starting_from_local (u v s₀ : Nat) (hu : 0<u) :
     ∃ C D, 0<C ∧ ∀ W : Profile, ∀ d n a b, D≤d → 0<a → 0<b → (a+b)*u≤(u+v)*a →

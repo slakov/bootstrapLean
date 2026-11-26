@@ -7,7 +7,7 @@ namespace Bootstrap.FixedFaces
 
 open Faces Bernoulli Growth
 
-private theorem weight_zeros (a b k : Nat) :
+theorem weight_zeros (a b k : Nat) :
     weight a b k (fun s => ∀ i, s i = false) = b^k := by
   induction k with
   | zero => simp [weight]; intro i; exact Fin.elim0 i

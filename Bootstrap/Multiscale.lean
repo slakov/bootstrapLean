@@ -273,18 +273,16 @@ theorem barrier_depends (hn : 3 ≤ n) (x : Site d n) :
   · rintro ⟨i,hi,hbit⟩
     exact ⟨i,hi,(agree i (by simpa only [hi] using hy)).trans hbit⟩
 
-/-- From a pointwise probability bound of 3/4 on the empty-background
-barrier, disjoint input balls give the product term in Proposition 2.4. -/
-theorem fill_weight_separated (a b : Nat) (hn : 3 ≤ n) (hh : 0 < h)
+theorem fill_weight_separated_ratio (a b X Y : Nat) (hn : 3 ≤ n) (hh : 0 < h)
     (P : RandomStages d n h g J) (xs : List (Site d n)) (T W : Nat)
     (positive : 0 < (a+b)^(sites n d).length)
     (terminal : weight a b _ (fun s => (P s).Terminal) ≤ T)
     (window : ∀ x, x ∈ xs → ∀ i, weight a b _ (fun s => WindowHit (h+1) x ((P s).layer i)) ≤ W)
-    (single : ∀ x : Site d n, weight a b _ (fun s => barrier neighbours (seedSet s) d h g h x)*4 ≤
-      (a+b)^(sites n d).length*3)
+    (single : ∀ x : Site d n, weight a b _ (fun s => barrier neighbours (seedSet s) d h g h x)*Y ≤
+      (a+b)^(sites n d).length*X)
     (separated : xs.Pairwise (fun x y => 2*h < distance x y)) :
-    fillWeight (torusAdj (d := d) (n := n)) a b * 4^xs.length ≤
-      (a+b)^(sites n d).length * 3^xs.length + (T + xs.length*(J*W))*4^xs.length := by
+    fillWeight (torusAdj (d := d) (n := n)) a b * Y^xs.length ≤
+      (a+b)^(sites n d).length * X^xs.length + (T + xs.length*(J*W))*Y^xs.length := by
   let S := fun s : Inputs d n => fun x => barrier neighbours (seedSet s) d h g h x
   let U := fun x => fun i : Fin (sites n d).length => distance x (sites n d)[i] ≤ h
   have disj : xs.Pairwise (fun x y => LocalIndependence.DisjointBits (U x) (U y)) := by
@@ -298,10 +296,24 @@ theorem fill_weight_separated (a b : Nat) (hn : 3 ≤ n) (hh : 0 < h)
   have joint := LocalIndependence.joint_weight_le (S := S) (U := U)
     (fun x => barrier_depends hn x) positive single xs disj
   change weight a b _ (fun s => ∀ x, x ∈ xs → barrier neighbours (seedSet s) d h g h x) *
-    4^xs.length ≤ (a+b)^(sites n d).length * 3^xs.length at joint
-  have prior := Nat.mul_le_mul_right (4^xs.length) (fill_weight a b hn hh P xs T W terminal window)
+    Y^xs.length ≤ (a+b)^(sites n d).length * X^xs.length at joint
+  have prior := Nat.mul_le_mul_right (Y^xs.length) (fill_weight a b hn hh P xs T W terminal window)
   simp only [Nat.add_mul] at prior ⊢
   omega
+
+/-- From a pointwise probability bound of 3/4 on the empty-background
+barrier, disjoint input balls give the product term in Proposition 2.4. -/
+theorem fill_weight_separated (a b : Nat) (hn : 3 ≤ n) (hh : 0 < h)
+    (P : RandomStages d n h g J) (xs : List (Site d n)) (T W : Nat)
+    (positive : 0 < (a+b)^(sites n d).length)
+    (terminal : weight a b _ (fun s => (P s).Terminal) ≤ T)
+    (window : ∀ x, x ∈ xs → ∀ i, weight a b _ (fun s => WindowHit (h+1) x ((P s).layer i)) ≤ W)
+    (single : ∀ x : Site d n, weight a b _ (fun s => barrier neighbours (seedSet s) d h g h x)*4 ≤
+      (a+b)^(sites n d).length*3)
+    (separated : xs.Pairwise (fun x y => 2*h < distance x y)) :
+    fillWeight (torusAdj (d := d) (n := n)) a b * 4^xs.length ≤
+      (a+b)^(sites n d).length * 3^xs.length + (T + xs.length*(J*W))*4^xs.length :=
+  fill_weight_separated_ratio a b 3 4 hn hh P xs T W positive terminal window single separated
 
 /-- Endpoints of walks of at most `r` steps, with multiplicity, padding
 each walk with the option of staying put. -/

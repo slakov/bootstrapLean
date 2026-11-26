@@ -5,7 +5,7 @@ arbitrarily fine grids removes rounding losses. Its finite Euler factor
 (1+1/l)^l, for l indicators, is bounded above by e. -/
 namespace Bootstrap.Bernoulli
 
-private theorem remove_rounding {X Y m : Nat}
+theorem remove_rounding {X Y m : Nat}
     (est : ∀ u, 0<u → ∃ t, u≤t ∧ X*t^m≤Y*(t+1)^m) : X≤Y := by
   obtain ⟨t,hu,ht⟩ := est ((X+1)*(m+1)) (Nat.mul_pos (by omega) (by omega))
   have base : m<t := by

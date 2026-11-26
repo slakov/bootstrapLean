@@ -581,7 +581,7 @@ private theorem compress_tail {D k q b W mass : Nat} (hk : k ≤ D) (hq : 1 ≤ 
 /-- A genuine dyadic block tail on the larger rectangle. The maximum on
 the smaller boxes is evaluated on the common denominator `(a+c)^T`.
 This gives a slightly stronger `5D(⌊n/m⌋+1)` in place of `5Dn/m`. -/
-theorem Grid.tail_of_max {k n m b ell : Nat} (p : Grid k n m b) (a c T D q : Nat)
+theorem Grid.tail_of_max_eight {k n m b ell : Nat} (p : Grid k n m b) (a c T D q : Nat)
     (mass : 0 < a+c) (hk : k ≤ D) (hq : 1 ≤ q) (cap : b ≤ 2*q+1)
     (span : ∀ i, q ≤ p.count i) (pos : ∀ i, 1 ≤ (p.lo i).val) (pad : ∀ i, (p.hi i).val+1 < n)
     (Tbig : inputCount k n ell ≤ T) (Tcanon : (ell+1)*(2*m+2)^k ≤ T)
@@ -597,6 +597,17 @@ theorem Grid.tail_of_max {k n m b ell : Nat} (p : Grid k n m b) (a c T D q : Nat
     mass (Nat.pow_pos (by decide)) (branch_small hk) (fun v => by simpa using blocks v)
   simpa only [Nat.one_pow,Nat.mul_one] using path
 
+theorem Grid.tail_of_max {k n m b ell : Nat} (p : Grid k n m b) (a c T D q : Nat)
+    (mass : 0 < a+c) (hk : k ≤ D) (hq : 1 ≤ q) (cap : b ≤ 2*q+1)
+    (span : ∀ i, q ≤ p.count i) (pos : ∀ i, 1 ≤ (p.lo i).val) (pad : ∀ i, (p.hi i).val+1 < n)
+    (Tbig : inputCount k n ell ≤ T) (Tcanon : (ell+1)*(2*m+2)^k ≤ T)
+    (base : maxFailure a c k ell m T * 2^(100*D) ≤ (a+c)^T) :
+    modelWeight a c (fun s : Node k n ell → Bool => ¬succeeds (rectangle p.lo p.hi) s) *
+      2^(5*D*(q+1)) ≤ (a+c)^(inputCount k n ell) := by
+  have exponent := Nat.mul_le_mul_right (q+1) (by omega : 5*D≤8*D)
+  exact Nat.le_trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide) exponent))
+    (p.tail_of_max_eight a c T D q mass hk hq cap span pos pad Tbig Tcanon base)
+
 theorem quotient_cap {m n : Nat} (hm : 0 < m) : 2*n/m ≤ 2*(n/m)+1 := by
   have smaller := Nat.lt_mul_div_succ n hm
   have twice := Nat.mul_lt_mul_of_pos_left smaller (by decide : 0<2)
@@ -609,7 +620,7 @@ theorem quotient_cap {m n : Nat} (hm : 0 < m) : 2*n/m ≤ 2*(n/m)+1 := by
 
 /-- The block-tail implication in Section 3 for the actual maxima `g`.
 Writing `g_N = maxFailure ... N T / (a+c)^T`, a bound `g_m ≤ 2^(-100D)`
-implies `g_n ≤ 2^(-5D(⌊n/m⌋+1))` at every `n ≥ m ≥ 1`. -/
+implies `g_n ≤ 2^(-8D(⌊n/m⌋+1))` at every `n ≥ m ≥ 1`. -/
 theorem maxFailure_block_tail_eight (a c k ell m n D T : Nat) (mass : 0 < a+c)
     (hm : 0 < m) (hmn : m ≤ n) (hk : k ≤ D) (hT : (ell+1)*(2*n+2)^k ≤ T)
     (base : maxFailure a c k ell m T * 2^(100*D) ≤ (a+c)^T) :
@@ -644,7 +655,7 @@ theorem maxFailure_block_tail_eight (a c k ell m n D T : Nat) (mass : 0 < a+c)
   have Tbig := Nat.le_trans (normalizer_fits w ell) hT
   have Tcanon : (ell+1)*(2*m+2)^k ≤ T := Nat.le_trans
     (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)) hT
-  have law := p.tail_of_max a c T D (n/m) mass hk
+  have law := p.tail_of_max_eight a c T D (n/m) mass hk
     ((Nat.le_div_iff_mul_le hm).mpr (by simpa using hmn)) (quotient_cap hm)
     (fun i => by
       apply Nat.div_le_div_right

@@ -289,4 +289,32 @@ theorem torus_first_binomial (p : UnitReal) (d n : Nat) (hn : 3≤n) :
   rw [Rat.add_zero] at h
   exact ⟨h,h⟩
 
+/-- The polynomial for the healthy centre and independent binomial test. -/
+theorem central_binomial_probability (p : Name) (d i : Nat) :
+    (eventName p (2*d+1) (centralTest d)).val i =
+      (1-p.val i)*eval (p.val i) (2*d) (fun s=>d≤ones (2*d) s) := by
+  have zero (k : Nat) : eval (p.val i) k (fun _=>False)=0 := by
+    induction k with
+    | zero => simp [eval]
+    | succ k ih => simp [eval,blend,ih,Rat.add_zero]
+  rw [eventName_val,eval]
+  simp [centralTest,blend,zero,Rat.add_zero]
+
+/-- The torus expected-fraction conclusion with the binomial reference
+appearing directly on both sides of the estimate. -/
+theorem torus_expected_binomial (p : UnitReal) (positive : Above p 0) (n : Nat→Nat)
+    (side : ∀ d, 3≤n d) (gap : RealDensity.StrictGap p n) :
+    ∃ c D, 0<c ∧ ∀ d, D≤d →
+      let E:=average (d:=d) p (by have:=side d; omega : 0<n d) (newlyInfected torusAdj)
+      let F:=probability p (2*d+1) (centralTest d)
+      let C:=2^(d/c)
+      ScaledLE 1 1 F E ∧ ScaledLE C (C+1) E F := by
+  obtain ⟨c,D,cp,all⟩:=first_round_dominates .torus p positive n side gap
+  refine ⟨c,D,cp,?_⟩
+  intro d hd
+  have bounds:=(all d hd).2
+  change ScaledLE 1 1 (average p _ (firstEvent torusAdj)) _ ∧
+    ScaledLE _ _ _ (average p _ (firstEvent torusAdj)) at bounds
+  rwa [torus_first_binomial p d _ (side d)] at bounds
+
 end Bootstrap.LateInfections.Real

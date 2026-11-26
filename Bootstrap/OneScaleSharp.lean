@@ -2,7 +2,7 @@ import Bootstrap.CoverProbability
 import Bootstrap.FineInversion
 
 /-! Lemma 2.3 at the supplied integer side L, without changing the base
-or rounding L to a power of two. Its hypothesis B L^(16d)≤T is the
+or rounding L to a power of two. Its hypothesis B L^(8d)≤T is the
 log-free form implied by B/T≤exp(-K), L=floor(exp(K/(16d))). -/
 namespace Bootstrap.Cover.Periodic
 open Bernoulli LocalIndependence Multiscale FineInversion
@@ -12,7 +12,7 @@ theorem one_scale_at_side {d n t R L k a b B : Nat} (hd : 2≤d) (hl : 8≤L)
     (loc : Fin k→Site d n) (marks : Bits k→List (Site d n))
     (locality : ∀ y, DependsOn (fun s=>y∈marks s) (fun i=>Window R y (loc i)))
     (positive : 0<(a+b)^k) (marg : ∀ y, weight a b k (fun s=>y∈marks s)≤B)
-    (scale : B*L^(16*d)≤(a+b)^k) :
+    (scale : B*L^(8*d)≤(a+b)^k) :
     let T := (a+b)^k
     ∃ keep : Bits k→List (Rect d),
       (∀ s, ∀ D ∈ keep s, Short L D) ∧
@@ -43,9 +43,9 @@ theorem one_scale_at_side {d n t R L k a b B : Nat} (hd : 2≤d) (hl : 8≤L)
     exact Nat.mul_le_mul_left B (Nat.pow_le_pow_right (by omega) (by omega))
   have eight : v*B*4^8≤T := calc
     _ = B*(v*4^8) := by ac_rfl
-    _ ≤ B*(L^(2*d)*L^(14*d)) := Nat.mul_le_mul_left _ (Nat.mul_le_mul vol
+    _ ≤ B*(L^(2*d)*L^(6*d)) := Nat.mul_le_mul_left _ (Nat.mul_le_mul vol
       (Nat.le_trans (Nat.pow_le_pow_left (by omega : 4≤L) _) (Nat.pow_le_pow_right (by omega) (by omega))))
-    _ = B*L^(16*d) := by rw [←Nat.pow_add]; congr 2; omega
+    _ = B*L^(8*d) := by rw [←Nat.pow_add]; congr 2; omega
     _ ≤ T := scale
   have cost : z+1≤8*w := by
     have pack := packing_exponent (K:=14) (by decide) zp

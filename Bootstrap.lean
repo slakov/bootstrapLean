@@ -12,6 +12,7 @@ import Bootstrap.BinomialRatios
 import Bootstrap.BlockGrowth
 import Bootstrap.BoundarySum
 import Bootstrap.BoundedBase
+import Bootstrap.BoundedDeviation
 import Bootstrap.Box
 import Bootstrap.BoxAboveHalf
 import Bootstrap.BoxDensity
@@ -23,6 +24,7 @@ import Bootstrap.CandidateCubes
 import Bootstrap.CanonicalLines
 import Bootstrap.CellProbability
 import Bootstrap.Cells
+import Bootstrap.Coefficient
 import Bootstrap.CompactBox
 import Bootstrap.CompactComponents
 import Bootstrap.CompactFineLate
@@ -54,6 +56,7 @@ import Bootstrap.EndpointMedian
 import Bootstrap.EndpointReal
 import Bootstrap.EndpointVariance
 import Bootstrap.FaceMaximum
+import Bootstrap.FaceRateLimit
 import Bootstrap.FaceSurvival
 import Bootstrap.FaceTranslation
 import Bootstrap.FaceTwoRounds
@@ -116,6 +119,7 @@ import Bootstrap.ManyCentres
 import Bootstrap.Mean
 import Bootstrap.MedianCalibration
 import Bootstrap.MillsRatio
+import Bootstrap.ModerateAsymptotic
 import Bootstrap.ModerateTail
 import Bootstrap.Multiscale
 import Bootstrap.NaturalGrowth
@@ -138,17 +142,21 @@ import Bootstrap.RateAlgebra
 import Bootstrap.ReadChernoff
 import Bootstrap.ReadLower
 import Bootstrap.RealAspect
+import Bootstrap.RealCover
 import Bootstrap.RealCritical
 import Bootstrap.RealDensity
 import Bootstrap.RealFaces
 import Bootstrap.RealFine
 import Bootstrap.RealFineLate
 import Bootstrap.RealFixedRate
+import Bootstrap.RealGeneralBase
 import Bootstrap.RealGrowth
 import Bootstrap.RealLate
 import Bootstrap.RealLateDensity
 import Bootstrap.RealLeading
 import Bootstrap.RealLinear
+import Bootstrap.RealOneScale
+import Bootstrap.RealOutward
 import Bootstrap.Rectangles
 import Bootstrap.RefinedAnalytic
 import Bootstrap.RefinedCritical
@@ -156,6 +164,7 @@ import Bootstrap.RelativeLateError
 import Bootstrap.ScaleGrowth
 import Bootstrap.ScheduledFaces
 import Bootstrap.SharpRead
+import Bootstrap.SharpReadLower
 import Bootstrap.SharpTail
 import Bootstrap.ShiftedGain
 import Bootstrap.ShortBoxes
@@ -177,6 +186,7 @@ import Bootstrap.Tower
 import Bootstrap.Transition
 import Bootstrap.TwoRounds
 import Bootstrap.UniformDeficit
+import Bootstrap.UniformEvents
 import Bootstrap.UniformLower
 import Bootstrap.UniformMarks
 import Bootstrap.UniformUpper
