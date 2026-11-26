@@ -117,10 +117,10 @@ theorem absorb_seven :
 theorem superquadratic_relaxed (A h : Nat) (hh : 0<h) (K : Nat→Nat)
     (super : ∀ z, ∃ D, ∀ d, D≤d → z*(d*d)≤K d) :
     ∃ D, ∀ d, D≤d → ∀ n H g a b, 3≤n → H≤d → n≤iterTower H (d^A) →
-      K d≤2^d → 0<a+b →
+      K d≤4*2^d → 0<a+b →
       (∀ j, j≤H → ∀ (x : Site d n) (p : Profile d n j), ProfileProper p →
         weight a b _ (fun s => marks neighbours (fun z=>seedSet s z ∨ ProfileInside p z) d h g h x)*
-          2^(2*K d-1)≤(a+b)^(sites n d).length) →
+          2^(2*K d-5)≤(a+b)^(sites n d).length) →
       (∀ x : Site d n, weight a b _ (fun u=>barrier neighbours (seedSet u) d h g h x)*8≤(a+b)^(sites n d).length*7) →
       let T := (a+b)^(sites n d).length
       2^(K d/32)*fillWeight (torusAdj (d:=d) (n:=n)) a b≤T ∧
@@ -128,30 +128,37 @@ theorem superquadratic_relaxed (A h : Nat) (hh : 0<h) (K : Nat→Nat)
         weight a b _ (fun u=>barrier neighbours (seedSet u) d h g h x ∧ ¬seedSet u x)+(H+1)*(T/2^(K d/2)) := by
   obtain ⟨B,absorb⟩ := absorb_seven
   obtain ⟨S,room⟩ := ScaleGrowth.eventually_ready_superquadratic A (h+1) K super
-  obtain ⟨P,pack⟩ := ScaleGrowth.eventual_packing_budget h
+  obtain ⟨P,pack⟩ := ScaleGrowth.eventual_packing_budget (h+1)
   obtain ⟨U,tr⟩ := super (2*(3^(h+1)+1))
   refine ⟨B+S+P+U+1,?_⟩
   intro d size n H g a b hn hd ht Kcap ab profile empty T
   obtain ⟨J,hJ,sch,start,d16⟩ := schedule_of_controlled (room d (by omega)) ht
   have tr' := tr d (by omega)
-  have tr1 : (3^(h+1)+1)*(d*d)≤K d-1 := by
+  have tr1 : (3^(h+1)+1)*(d*d)≤K d-5 := by
     rw [Nat.mul_assoc] at tr'
+    have dd : 16≤d*d := Nat.le_trans (by omega : 16≤d) (Nat.le_mul_of_pos_left _ (by omega : 0<d))
+    have big : d*d≤(3^(h+1)+1)*(d*d) := Nat.le_mul_of_pos_left (d*d) (Nat.succ_pos (3^(h+1)))
     have z := Nat.mul_pos (Nat.succ_pos (3^(h+1))) (Nat.mul_pos (by omega : 0<d) (by omega : 0<d))
     omega
   have sd : d≤K d := Nat.le_trans (Nat.le_mul_of_pos_left _ (by omega : 0<d))
     (Nat.le_trans (Nat.le_mul_of_pos_left _ (Nat.succ_pos (3^(h+1)))) (Nat.le_trans tr1 (Nat.sub_le ..)))
-  have capacity := Nat.le_trans (Nat.mul_le_mul_right _ Kcap)
-    (Nat.le_trans (pack d (by omega)) (Nat.pow_le_pow_left hn d))
+  have gain : 4≤(2*d+1)^2 := Nat.le_trans (by decide : 4≤2^2) (Nat.pow_le_pow_left (by omega) 2)
+  have capacity : K d*(2*d+1)^(2*h)≤n^d := calc
+    _ ≤ (4*2^d)*(2*d+1)^(2*h) := Nat.mul_le_mul_right _ Kcap
+    _ = 2^d*((2*d+1)^(2*h)*4) := by ac_rfl
+    _ ≤ 2^d*((2*d+1)^(2*h)*(2*d+1)^2) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ gain)
+    _ = 2^d*(2*d+1)^(2*(h+1)) := by rw [←Nat.pow_add,show 2*h+2=2*(h+1) by omega]
+    _ ≤ n^d := Nat.le_trans (pack d (by omega)) (Nat.pow_le_pow_left hn d)
   have trace := trace_quadratic (J:=J) (by omega : 0<d) (by omega) tr1
-  let B := T/2^(2*K d-1)
+  let B := T/2^(2*K d-5)
   have initial (x : Site d n) : weight a b _ (possibleLate x h g J)*2^(sch.K 0)≤T := by
     rw [start]
     have hp := possibleLate_weight a b hn x h g J B (fun p h =>
       (Nat.le_div_iff_mul_le (Nat.two_pow_pos _)).mpr (profile J hJ x p h))
     calc
       _ ≤ (((2^(3^(h+1)))^d+1)^J*B)*2^(K d) := Nat.mul_le_mul_right _ hp
-      _ ≤ (2^(K d-1)*B)*2^(K d) := Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ trace)
-      _ = 2^(2*K d-1)*B := by rw [show 2*K d-1=(K d-1)+K d by omega,Nat.pow_add]; ac_rfl
+      _ ≤ (2^(K d-5)*B)*2^(K d) := Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ trace)
+      _ = 2^(2*K d-5)*B := by rw [show 2*K d-5=(K d-5)+K d by omega,Nat.pow_add]; ac_rfl
       _ ≤ T := Nat.mul_div_le _ _
   have err := scheduled_stage_errors sch d16 hn (Nat.pow_pos ab) initial
   dsimp only at err

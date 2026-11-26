@@ -1,5 +1,41 @@
 # The tower transition in majority bootstrap percolation
 
-Lean 4 companion to the [preprint](bootstrap-arxiv.tex) by Vyacheslav Koval and Yuval Peres. The proofs include the tower transition, the linear-side box limit, the final density, the Poisson endpoint, and the second-order critical-density and first-crossing expansions.
+Lean 4 companion to the preprint by **Vyacheslav Koval and Yuval Peres**. The formalization starts with independent Bernoulli seeds on a finite graph and synchronous infection at threshold $d$. It proves the limiting critical density on tori and ordinary boxes, its second-order correction, and the height of the first crossing. At the ordinary-box endpoint $n=d$, it proves the Poisson law for empty corner edge-lines and derives the correction to the median from the filling probability. [Preprint](bootstrap-arxiv.tex) · [Correspondence by theorem number](docs/CORRESPONDENCE.md)
 
-Install the version in `lean-toolchain` and run `lake build` in this directory. The project uses Lean’s bundled libraries. The root module audits transitive theorem dependencies.
+## Reproduce the check
+
+From the repository root, with Elan and Python 3 available, run
+
+```sh
+python3 scripts/check_imports.py
+python3 scripts/check_correspondence.py
+lake clean
+lake build
+```
+
+The Python checks confirm that the default target includes every proof module and that the manuscript index points to the numbered statements and named Lean declarations. Lake uses the version pinned in [lean-toolchain](lean-toolchain), **Lean 4.24.0**. The proofs use Lean’s bundled libraries. The [Lake manifest](lake-manifest.json) has no external package dependencies. A first build with Elan may download the pinned toolchain.
+
+A successful build exits with status zero and ends with an axiom-audit count followed by `Build completed successfully`. [Local verification record](docs/VERIFICATION.md). The audit includes private helper theorems and compiler-generated theorem declarations, so its count exceeds the number of mathematical results. The allowlist contains propositional extensionality, classical choice, and quotient soundness. The audit rejects project axioms and any theorem depending on another axiom, including Lean’s placeholder axiom. [Audit implementation](Bootstrap.lean) · [CI workflow](.github/workflows/verify.yml)
+
+## Where to start
+
+| Paper | Mathematical question | Lean entry point |
+| --- | --- | --- |
+| Theorem 1.1 | What is the uniform transition curve for the torus and box? | [RealCritical.uniform_critical](Bootstrap/RealCritical.lean) |
+| Theorem 1.1, linear sides | What changes when the ordinary-box side has a fixed positive ratio to the dimension? | [RealLinear.real_linear_box_limit](Bootstrap/RealAspect.lean) |
+| Corollary 1.2 | Where is the least side whose critical density is at most a prescribed real $p$? | [RealCritical.first_crossing](Bootstrap/RealCritical.lean) |
+| Theorem 1.3 | How many healthy sites become infected below the transition? | [RealDensity.final_density_in_probability](Bootstrap/RealDensity.lean) |
+| Proposition 3.7 | How do empty edge-lines determine filling at the endpoint? | [EndpointFilling.real_endpoint](Bootstrap/EndpointReal.lean) · [EndpointMedian.diagonal_median](Bootstrap/DiagonalMedian.lean) |
+| Theorem 4.1 | What is the leading correction and its uniform error? | [RefinedCritical.analytic_uniform](Bootstrap/RefinedAnalytic.lean) |
+| Corollary 4.2 | What is the second-order first-crossing height, including at $p=1/4$? | [FineCrossing.analytic_height](Bootstrap/FineCrossingAnalytic.lean) · [FineCrossing.leading_fills](Bootstrap/FineCrossing.lean) |
+
+To inspect a theorem, open its linked module and search for the declaration name. For example, `lake build Bootstrap.RefinedAnalytic` checks Theorem 4.1 and its dependencies. In a Lean editor, `import Bootstrap.RefinedAnalytic` followed by `#check Bootstrap.RefinedCritical.analytic_uniform` displays the statement with its quantifiers.
+
+## How the formalization works
+
+1. **Geometry and dynamics.** A site is a function `Fin d → Fin n`. The ordinary box and torus have different adjacency predicates. The infection threshold is $d$ including at the box boundary. Induction on rounds gives monotonicity in the seeds and under addition of edges. [Dynamics](Bootstrap/Dynamics.lean)
+2. **Probability and the critical density.** At rational density $a/(a+b)$, an event on $k$ independent bits has integer weight divided by $(a+b)^k$. This turns finite probability estimates into exact arithmetic. The Bernoulli polynomial extends to the Cauchy completion of the rational unit interval. Bisection constructs the actual critical density, and `critical_le_iff` identifies its closed half-filling cut. [Bernoulli weights](Bootstrap/Bernoulli.lean) · [Finite probabilities at real densities](Bootstrap/ProductPolynomial.lean) · [Critical density](Bootstrap/RealCritical.lean)
+3. **Lower and upper bounds.** Outward witnesses and a multiscale rectangle cover obstruct infection below the transition. Above it, face models with independent private bits account for supports supplied by neighbouring sites. Short paths control persistent healthy components, and growth through successively larger rectangles transfers local estimates to filling of the box. [Witnesses](Bootstrap/OutwardProbability.lean) · [Cover](Bootstrap/SuperquadraticCover.lean) · [Faces](Bootstrap/Faces.lean) · [Growth](Bootstrap/NaturalGrowth.lean)
+4. **Refinement and inversion.** Binomial likelihood estimates retain the variance and the tail prefactor needed at the compensated threshold. The normalized lower and upper tests bracket the real critical density. The first-crossing argument bounds all smaller sides and exhibits a filling side, without requiring monotonicity in side length. [Lower test](Bootstrap/BalanceLower.lean) · [Upper test](Bootstrap/FineUpper.lean) · [Inversion](Bootstrap/FineCrossing.lean)
+
+The [analytic conventions](docs/ANALYTIC-CONVENTIONS.md) explain how to read the natural logarithm, square root, Wallis product, and asymptotic quantifiers in the Lean statements. The [theorem index](docs/CORRESPONDENCE.md) records the hypotheses and scope of the supporting results. When citing a verification, identify the Git commit as well as the paper version.
