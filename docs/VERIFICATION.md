@@ -2,6 +2,19 @@
 
 The source manuscript in this repository is `bootstrap-arxiv.tex`, SHA-256 `36adf0e759ab7a0e2ad5122463e7f33d6c70c5c24113c51f9e1c650fb9a0d4bb`. The [statement index](CORRESPONDENCE.md) refers to this file. To identify the precise proof version in a report or replication, record the output of `git rev-parse HEAD`.
 
+## Submission build
+
+On 26 November 2026, a clean build on Apple Silicon completed with exit status zero and no warnings. It used Lean 4.24.0, compiler commit `797c613eb9b6d4ec95db23e3e00af9ac6657f24b`, on `arm64-apple-darwin23.6.0`. The checks produced these lines.
+
+```text
+All 204 proof modules are imported by Bootstrap.lean
+Verified index links for 20 numbered statements and 62 Lean declarations
+info: Bootstrap.lean:213:0: Audited axiom dependencies of 8414 Bootstrap theorems
+Build completed successfully (207 jobs).
+```
+
+The proof directory has Git tree ID `ad1242f7623bf82dfe98c72efd8aa62de721b7d8`, reproducible with `git rev-parse HEAD:Bootstrap`. The aggregate entry point and axiom audit in `Bootstrap.lean` have SHA-256 `9f12278e2ce1ff0f975dece1f2bb6029c4db464528700d1694f2ae53e27fa67f`.
+
 ## Run locally
 
 From a fresh checkout, run these commands at the repository root. Elan selects the toolchain specified by the project.

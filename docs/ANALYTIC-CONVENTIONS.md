@@ -6,6 +6,10 @@
 
 `RealCritical.critical` is the common limit of the dyadic intervals obtained by bisecting the half-filling cut. The filling probability at this density equals one half by `critical_half`. The equivalence `critical_le_iff` says that a density lies at or above the critical density exactly when its filling probability is at least one half. `Within x r e` is a closed radius-`e` bound on a real value. `IsFirstSide P f` takes the least side `n ≥ 3` satisfying `P`. [RealCritical.lean](../Bootstrap/RealCritical.lean) · [Tower.lean](../Bootstrap/Tower.lean)
 
+## Exponential rates in the cover
+
+The parameter `K` in Lemma 2.3 and Proposition 2.4 can be any nonnegative real. Its Lean type, `Poisson.Mean`, packages a bounded nonnegative rational Cauchy sequence. In the cover arguments it represents the numerical rate. For a positive denominator `r`, `rateLE K j r` means $j/r\le K$, and `RealBound P r j` means $P\le\exp(-j/r)$. Testing every rational lower bound of $K$ expresses the closed probability inequality even at equality. Lemma 2.3 takes the actual integer floor of $\exp(K/(16d))$. Proposition 2.4 yields the explicit filling bound $\exp(-K/128)$ and the site-error term $(d+1)\exp(-K/2)$. [Exponential floor](../Bootstrap/ExponentialFloor.lean) · [One-scale cover](../Bootstrap/RealOneScaleSharp.lean) · [Nonpercolation estimate](../Bootstrap/RealCoverSharp.lean)
+
 ## The logarithm and the square root
 
 Write `H_m` for the harmonic sum. For positive integers `M,d`, `LogLikelihood.meshLog M d = H_(Md) − H_M` is the right-endpoint sum of `1/x` on `[1,d]` at spacing `1/M`. Its left-endpoint companion differs by at most `1/M`. The common-refinement and Cauchy estimates identify the natural logarithm by its integral. For `x ≥ 0`, `sqrtAt x k` is a lower square-root approximation with absolute error below `1/k`, as certified by squaring the two endpoints. [LogScale.lean](../Bootstrap/LogScale.lean) · [LogLikelihood.lean](../Bootstrap/LogLikelihood.lean) · [RefinedAnalytic.lean](../Bootstrap/RefinedAnalytic.lean)

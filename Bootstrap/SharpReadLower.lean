@@ -145,7 +145,7 @@ private theorem log_three (J x y z e f g : Nat) (jp : 0<J) (xp : 0<x) (yp : 0<y)
   have c := log_mul J (x^e*y^f) (z^g) jp (Nat.mul_pos (Nat.pow_pos xp) (Nat.pow_pos yp)) (Nat.pow_pos zp)
   dsimp only at *; grind
 
-private theorem tilt_log {P W A B T U k r l J : Nat} (jp : 0<J) (pp : 0<P) (wp : 0<W)
+theorem finite_tilt_log {P W A B T U k r l J : Nat} (jp : 0<J) (pp : 0<P) (wp : 0<W)
     (ap : 0<A) (bp : 0<B) (tp : 0<T) (up : 0<U)
     (est : P^k*T^r*A^l≤W^k*U^r*B^l) :
     (l:Rat)*(meshLog J A-meshLog J B)-(r:Rat)*(meshLog J U-meshLog J T) ≤
@@ -196,7 +196,7 @@ theorem lower_gaussian_from_finite (l k r T U P W M : Nat) (wp : 0<W) (lp : 0<l)
            _ = _ := Nat.add_comm _ _
     exact Nat.lt_of_lt_of_le (Nat.mul_pos tp (Nat.mul_pos lp wp)) h
   change P^k*T^r*A^l≤W^k*U^r*B^l at test
-  have mgf := tilt_log jp pp wp ap bp tp up test
+  have mgf  := finite_tilt_log jp pp wp ap bp tp up test
   let x := meshLog J A-meshLog J B
   let y := meshLog J U-meshLog J T
   have xe := (mesh_trapezoid J B A jp bp price).1

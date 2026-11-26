@@ -193,7 +193,7 @@ theorem lower_gaussian {n l k : Nat} (v : Mass n) (hp : 0<total v) (lp : 0<l) (h
 
 
 
-private noncomputable def weights (x : Name) (j : Nat) : Nat×Nat :=
+noncomputable def weights (x : Name) (j : Nat) : Nat×Nat :=
   let h := weights_of_rat (x.unit j).1 (x.unit j).2
   ⟨Classical.choose h,Classical.choose (Classical.choose_spec h)⟩
 
@@ -402,5 +402,135 @@ theorem lower_real {n l k : Nat} (p : Fin n→UnitReal) (lp : 0<l) (hk : 0<k) (r
     have eas := Rat.mul_le_mul_of_nonneg_left (η.unit j).2 non
     rw [Rat.mul_one] at eas
     grind only
+
+
+
+open LogLikelihood
+
+private theorem end_cost (J l r : Nat) (jp : 0<J) (lp : 0<l) :
+    (l:Rat)*(meshLog J (l+r)-meshLog J l)≤(r:Rat) := by
+  have tr := (mesh_trapezoid J l (l+r) jp lp (by omega)).2
+  let x := meshLog J (l+r)-meshLog J l
+  change 2*(l:Rat)*↑(l+r)*x≤_ at tr
+  have lr : (0:Rat)<2*↑(l+r:Nat) := Rat.mul_pos (by decide) (by exact_mod_cast (show 0<l+r by omega))
+  apply Rat.le_of_mul_le_mul_right (c:=2*((l+r:Nat):Rat)) _ lr
+  rw [Rat.natCast_add] at tr ⊢
+  have rr := Rat.mul_nonneg (Rat.natCast_nonneg (a:=r)) (Rat.natCast_nonneg (a:=r))
+  change (l:Rat)*x*(2*((l:Rat)+r))≤(r:Rat)*(2*((l:Rat)+r))
+  grind only
+
+private theorem log_rate_order (J r U V W M : Nat) (jp : 0<J) (rp : 0<r) (wp : 0<W)
+    (mp : 0<M) (vp : 0<V) (Upos : 0<U) (fit : U≤r*V) (gap : M*V≤W*U) :
+    let u := (U:Rat)/V
+    u*(meshLog J (W*U)-meshLog J (M*V)-1)≤
+      (r:Rat)*(meshLog J (r*W)-meshLog J M-1)+(r:Rat)*(1/(J:Rat)) := by
+  intro u
+  let A := r*W
+  let C := A*V
+  let B := W*U
+  let F := M*V
+  let x := meshLog J B-meshLog J F
+  let y := meshLog J C-meshLog J B
+  have le : B≤C := by dsimp [B,C,A]; simpa only [Nat.mul_assoc,Nat.mul_left_comm,Nat.mul_comm] using Nat.mul_le_mul_left W fit
+  have ax := (mesh_trapezoid J B C jp (Nat.mul_pos wp Upos) le).1
+  have ap := Nat.mul_pos rp wp
+  have cp := Rat.natCast_pos.mpr (Nat.mul_pos wp vp)
+  have e : u*(V:Rat)=(U:Rat) := Rat.div_mul_cancel (Rat.ne_of_gt (Rat.natCast_pos.mpr vp))
+  have diff : (r:Rat)-u≤(r:Rat)*y := by
+    apply Rat.le_of_mul_le_mul_right (c:=(W:Rat)*V) _ (Rat.mul_pos (Rat.natCast_pos.mpr wp) (Rat.natCast_pos.mpr vp))
+    change (C:Rat)-B≤(C:Rat)*y at ax
+    dsimp only [C,B,A] at ax
+    simp only [Rat.natCast_mul] at ax
+    rw [←e] at ax
+    grind only
+  have xn : 0≤x := by
+    have cmp := LogScale.harmonic_mono (Nat.mul_le_mul_left J gap)
+    dsimp only [x,B,F,meshLog]; grind only
+  have ur : u≤(r:Rat) := by
+    apply Rat.le_of_mul_le_mul_right (c:=(V:Rat)) _ (Rat.natCast_pos.mpr vp)
+    rw [e]; exact_mod_cast fit
+  have mult := Rat.mul_le_mul_of_nonneg_right ur xn
+  have sums := (log_mul J A V jp ap vp).2
+  have sub := (log_mul J M V jp mp vp).1
+  have cc : y+x≤meshLog J A-meshLog J M+1/(J:Rat) := by
+    dsimp only [y,x,C,F]; grind only
+  have ce := Rat.mul_le_mul_of_nonneg_left cc (Rat.natCast_nonneg (a:=r))
+  change u*(x-1)≤(r:Rat)*(meshLog J A-meshLog J M-1)+_
+  grind only
+
+private theorem upper_mesh {l k r P W M : Nat} (jp : 0<J) (pp : 0<P) (wp : 0<W)
+    (mp : 0<M) (rp : 0<r) (lp : 0<l)
+    (test : (P^k*(r*W)^r)*l^l ≤ (W^k*M^r)*(l+r)^l) :
+    (r:Rat)*(meshLog J (r*W)-meshLog J M-1)≤
+      (k:Rat)*(meshLog J W-meshLog J P)+((k:Rat)+r+l+2)*(1/(J:Rat)) := by
+  have price := end_cost J l r jp lp
+  have bound := finite_tilt_log jp pp wp lp (by omega : 0<l+r) (Nat.mul_pos rp wp) mp test
+  grind only
+
+/-- Full upper read-k Chernoff inequality for real thresholds u and
+heterogeneous real biases. The parameter is u=rθ, where r is an integer
+upper rounding. For r=ceil(u), the tested event is exactly {Z≥u}. The
+three indices refine the bias vector, the threshold and the log integral
+independently. The strict hypothesis 0<μ<u gives the displayed eventual gap. -/
+theorem upper_threshold {n l k : Nat} (p : Fin n→UnitReal) (lp : 0<l) (hk : 0<k)
+    (r : Nat) (rp : 0<r) (mask : Fin l→Bits n) (I : Fin l→Bits n→Bool)
+    (dep : ∀ i, UsesOnly (mask i) (I i)) (read : ∀ j, ones l (fun i=>mask i j)≤k)
+    (θ : Name) (gap : ∃D, ∀ i j,D≤i → D≤j → 0<meanAt p I i ∧ meanAt p I i≤(r:Rat)*θ.val j) :
+    let E := fun s=>r≤successes I s
+    ∀ ε : Rat, 0<ε → ∃ D, ∀ i j J,D≤i → D≤j → D≤J →
+      let v := sample p i
+      let uv := weights θ j
+      let U := r*uv.1
+      let V := uv.1+uv.2
+      event v E=0 ∨ ((r:Rat)*θ.val j)*(meshLog J (total v*U)-meshLog J (mean v I*V)-1)≤
+        (k:Rat)*(meshLog J (total v)-meshLog J (event v E))+ε := by
+  intro E ε ep
+  obtain ⟨D,small⟩ := read_fine_mesh (k+r+r+l+2) ε ep
+  obtain ⟨B,g⟩ := gap
+  refine ⟨B+D,fun i j J hi hj hJ=>?_⟩
+  let v := sample p i
+  let uv := weights θ j
+  let U := r*uv.1
+  let V := uv.1+uv.2
+  let W := total v
+  let M := mean v I
+  let P := event v E
+  have wp := sample_positive p i
+  have spec : 0<V ∧ (uv.1:Rat)/V=θ.val j := weights_spec θ j
+  have eq : (r:Rat)*θ.val j*(V:Rat)=(U:Rat) := by
+    rw [←spec.2,Rat.mul_assoc,Rat.div_mul_cancel (Rat.ne_of_gt (Rat.natCast_pos.mpr spec.1)),Rat.natCast_mul]
+  have me : meanAt p I i*(W:Rat)=(M:Rat) := Rat.div_mul_cancel (Rat.ne_of_gt (Rat.natCast_pos.mpr wp))
+  obtain ⟨mp,cap⟩ := g i j (by omega) (by omega)
+  have mpos : 0<M := by
+    have h := Rat.mul_pos mp (Rat.natCast_pos.mpr wp); rw [me] at h; exact_mod_cast h
+  have upos : 0<U := by
+    have h := Rat.mul_pos (by grind only : 0<(r:Rat)*θ.val j) (Rat.natCast_pos.mpr spec.1); rw [eq] at h; exact_mod_cast h
+  have fit : U≤r*V := Nat.mul_le_mul_left r (Nat.le_add_right ..)
+  have cleared : M*V≤W*U := by
+    have m := Rat.mul_le_mul_of_nonneg_right cap (Rat.mul_nonneg (Rat.natCast_nonneg (a:=W)) (Rat.natCast_nonneg (a:=V)))
+    change _*_≤_*_ at m
+    have same : (r:Rat)*θ.val j*((W:Rat)*V)=(W:Rat)*((r:Rat)*θ.val j*V) := by grind only
+    rw [←Rat.mul_assoc,me,same,eq] at m
+    exact_mod_cast m
+  by_cases zero : P=0
+  · exact Or.inl zero
+  right
+  by_cases rl : r≤l
+  · have rr : M≤r*W := by
+      apply Nat.le_of_mul_le_mul_right (c:=V) _ spec.1
+      exact Nat.le_trans cleared (Nat.le_trans (Nat.mul_le_mul_left _ fit) (Nat.le_of_eq (by ac_rfl)))
+    have cut := upper_finite v wp hk r rp rl mask I dep read rr
+    obtain ⟨jp,sz⟩ := small J (by omega)
+    have step := upper_mesh jp (Nat.zero_lt_of_ne_zero zero) wp mpos rp lp cut
+    have ord := log_rate_order J r U V W M jp rp wp mpos spec.1 upos fit cleared
+    have frac : (U:Rat)/V=(r:Rat)*θ.val j := by rw [←eq,Rat.mul_div_cancel (Rat.ne_of_gt (Rat.natCast_pos.mpr spec.1))]
+    dsimp only at ord; rw [frac] at ord
+    simp only [Rat.natCast_add,Rat.natCast_ofNat] at sz
+    change ((r:Rat)*θ.val j)*(meshLog J (W*U)-meshLog J (M*V)-1)≤(k:Rat)*(meshLog J W-meshLog J P)+ε
+    grind only
+  · have empty : P=0 := by
+      have bad (s : Bits n) : ¬E s := fun h=>rl (Nat.le_trans h (ones_le _))
+      simp [P,event,bad,value_const]
+    exact False.elim (zero empty)
 
 end Bootstrap.HeterogeneousRead
