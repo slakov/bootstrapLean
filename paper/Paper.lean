@@ -1,4 +1,5 @@
-import Paper.Scales
+import Paper.Lower
+import Paper.Local
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 
