@@ -28,7 +28,7 @@ python3 scripts/check_imports.py
 python3 scripts/check_correspondence.py
 lake clean
 lake build
-(cd paper && lake exe cache get && lake clean && lake build)
+(cd paper && lake clean paper && lake exe cache get && lake build)
 ```
 
 The import check compares the proof sources in each package with its audited entry point. The correspondence check reads the manuscript’s numbered theorem environments and verifies that the index links point to each statement and to the named Lean declarations. A clean build elaborates the proofs with warnings treated as errors and has Lean’s kernel check the resulting declarations. Each audit collects transitive axiom dependencies from the checked environment, using the defining module to include private theorem names. It rejects new project axioms even if no result uses them. [Build entry point](../Bootstrap.lean)
