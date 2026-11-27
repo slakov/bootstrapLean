@@ -22,3 +22,8 @@ jobs:
           build: 'true'
           use-github-cache: 'false'
           use-mathlib-cache: 'false'
+      - name: Check the real-variable manuscript statements and audit their axioms
+        working-directory: paper
+        run: |
+          lake exe cache get Mathlib.NumberTheory.Harmonic.Bounds Mathlib.Analysis.Complex.ExponentialBounds Mathlib.Analysis.SpecialFunctions.Pow.Real Mathlib.Tactic.Linarith Mathlib.Tactic.NormNum Mathlib.Tactic.Positivity Mathlib.Tactic.FieldSimp Mathlib.Tactic.Ring
+          lake build
