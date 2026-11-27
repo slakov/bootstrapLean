@@ -6,7 +6,7 @@ $$
 H(f_{1/4}(d))=\tfrac23 d-\tfrac23\sqrt{d\log d}+O\!\left(\sqrt{d/\log d}\right).
 $$
 
-The verification covers the general real-density results, including the refined critical curve and the Poisson law for empty corner edge-lines at the ordinary-box endpoint. [Preprint](bootstrap-arxiv.tex) · [Correspondence by theorem number](docs/CORRESPONDENCE.md)
+All 20 numbered results have Lean 4 formalizations. The logarithmic estimates in Section 4 are checked at their printed hypotheses, as is the fixed-generation extension following Proposition 4.3. [Preprint](bootstrap-arxiv.tex) · [Correspondence by theorem number](docs/CORRESPONDENCE.md)
 
 ## Reproduce the check
 
@@ -15,13 +15,13 @@ From the repository root, with Elan and Python 3 available, run
 ```sh
 python3 scripts/check_imports.py
 python3 scripts/check_correspondence.py
-lake clean
 lake build
+(cd paper && lake exe cache get && lake build)
 ```
 
-The Python checks confirm that the default target includes every proof module and that the manuscript index points to the numbered statements and named Lean declarations. Lake uses the version pinned in [lean-toolchain](lean-toolchain), **Lean 4.24.0**. The proofs use Lean’s bundled libraries. The [Lake manifest](lake-manifest.json) has no external package dependencies. A first build with Elan may download the pinned toolchain.
+The root package uses Lean 4.24.0 and its bundled libraries. The second package imports these proofs and the pinned version of mathlib to state the Section 4 tests on the standard real line. Both packages treat warnings as errors. The Python checks verify module coverage and the links between the manuscript and the public theorems. [Core manifest](lake-manifest.json) · [Paper manifest](paper/lake-manifest.json)
 
-A successful build exits with status zero and ends with an axiom-audit count followed by `Build completed successfully`. [Local verification record](docs/VERIFICATION.md). The audit includes private helper theorems and compiler-generated theorem declarations, so its count exceeds the number of mathematical results. The allowlist contains propositional extensionality, classical choice, and quotient soundness. The audit rejects project axioms and any theorem depending on another axiom, including Lean’s placeholder axiom. [Audit implementation](Bootstrap.lean) · [CI workflow](.github/workflows/verify.yml)
+A successful build exits with status zero and ends with an axiom-audit count followed by `Build completed successfully`. [Local verification record](docs/VERIFICATION.md). The audit includes private helper theorems and compiler-generated theorem declarations, so its count exceeds the number of mathematical results. The allowlist contains propositional extensionality, classical choice, and quotient soundness. The audit rejects project axioms and any theorem depending on another axiom, including Lean’s placeholder axiom. [Audit implementation](Bootstrap.lean) · [Paper theorem audit](paper/Paper.lean) · [CI workflow](.github/workflows/verify.yml)
 
 ## Where to start
 
@@ -34,6 +34,7 @@ A successful build exits with status zero and ends with an axiom-audit count fol
 | Proposition 3.7 | How do empty edge-lines determine filling at the endpoint? | [EndpointFilling.real_endpoint](Bootstrap/EndpointReal.lean) · [EndpointMedian.diagonal_median](Bootstrap/DiagonalMedian.lean) |
 | Theorem 4.1 | What is the leading correction and its uniform error? | [RefinedCritical.analytic_uniform](Bootstrap/RefinedAnalytic.lean) |
 | Corollary 4.2 | What is the second-order first-crossing height, including at $p=1/4$? | [FineCrossing.analytic_height](Bootstrap/FineCrossingAnalytic.lean) · [FineCrossing.leading_fills](Bootstrap/FineCrossing.lean) |
+| Proposition 4.3, Lemma 4.4 and Proposition 4.5 | Do the printed logarithmic cutoffs imply the stated failure bounds at every allowed real density? | [Section 4 statements](paper/Paper/Manuscript.lean) |
 
 To inspect a theorem, open its linked module and search for the declaration name. For example, `lake build Bootstrap.RefinedAnalytic` checks Theorem 4.1 and its dependencies. In a Lean editor, `import Bootstrap.RefinedAnalytic` followed by `#check Bootstrap.RefinedCritical.analytic_uniform` displays the statement with its quantifiers.
 

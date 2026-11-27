@@ -1,19 +1,22 @@
 # Verification record
 
-The source manuscript in this repository is `bootstrap-arxiv.tex`, SHA-256 `36adf0e759ab7a0e2ad5122463e7f33d6c70c5c24113c51f9e1c650fb9a0d4bb`. The [statement index](CORRESPONDENCE.md) refers to this file. To identify the precise proof version in a report or replication, record the output of `git rev-parse HEAD`.
+The source manuscript in this repository is `bootstrap-arxiv.tex`, SHA-256 `08c27c2ffd7923d6a7e6a5f649126e2b4bf04374a6dc140c6198f5c871cea63f`. The [statement index](CORRESPONDENCE.md) refers to this file. To identify the precise proof version in a report or replication, record the output of `git rev-parse HEAD`.
 
-## Submission build
+## Section 4 verification, 27 November 2026
 
-On 26 November 2026, a clean build on Apple Silicon completed with exit status zero and no warnings. It used Lean 4.24.0, compiler commit `797c613eb9b6d4ec95db23e3e00af9ac6657f24b`, on `arm64-apple-darwin23.6.0`. The checks produced these lines.
+Both builds passed on Apple Silicon with Lean 4.24.0 and warnings treated as errors. The probability proofs and the additional real-variable theorems have separate entry points and axiom audits. The public declarations accept the real density, natural logarithm, variance and ceiling used by the paper. The fixed-density local conclusions and the unnumbered fixed-generation extension are also checked. [Numbered estimates](../paper/Paper/Manuscript.lean) · [Fixed-generation estimate](../paper/Paper/Generations.lean)
 
 ```text
 All 204 proof modules are imported by Bootstrap.lean
-Verified index links for 20 numbered statements and 62 Lean declarations
-info: Bootstrap.lean:213:0: Audited axiom dependencies of 8414 Bootstrap theorems
-Build completed successfully (207 jobs).
+All 9 proof modules are imported by Paper.lean
+Verified index links for 20 numbered statements and 59 Lean declarations
+Audited axiom dependencies of 8419 Bootstrap theorems
+Audited axiom dependencies of 131 paper-facing theorems
 ```
 
-The proof directory has Git tree ID `ad1242f7623bf82dfe98c72efd8aa62de721b7d8`, reproducible with `git rev-parse HEAD:Bootstrap`. The aggregate entry point and axiom audit in `Bootstrap.lean` have SHA-256 `9f12278e2ce1ff0f975dece1f2bb6029c4db464528700d1694f2ae53e27fa67f`.
+Independent `#print axioms` queries for `proposition_4_3`, `proposition_4_3_fixed`, `lemma_4_4`, `proposition_4_5` and `fixed_generation_exponent` each returned `[propext, Classical.choice, Quot.sound]`. The two theorem counts refer to disjoint sets of project declarations. They include generated and private helpers. [Core audit](../Bootstrap.lean) · [Second audit](../paper/Paper.lean)
+
+The original submission build and its manuscript checksum are preserved in the [26 November verification record](https://github.com/slakov/bootstrapLean/blob/71d7d71/docs/VERIFICATION.md).
 
 ## Run locally
 
@@ -25,9 +28,10 @@ python3 scripts/check_imports.py
 python3 scripts/check_correspondence.py
 lake clean
 lake build
+(cd paper && lake exe cache get && lake clean && lake build)
 ```
 
-The import check compares the proof sources on disk with the imports in the root module. The correspondence check reads the manuscript’s numbered theorem environments and verifies that the index links point to each statement and to the named Lean declarations. A clean build elaborates the proofs with warnings treated as errors and has Lean’s kernel check the resulting declarations. The final command in the root module collects transitive axiom dependencies from the checked environment, using the defining module to include private theorem names. It rejects new project axioms even if no result uses them. [Build entry point](../Bootstrap.lean)
+The import check compares the proof sources in each package with its audited entry point. The correspondence check reads the manuscript’s numbered theorem environments and verifies that the index links point to each statement and to the named Lean declarations. A clean build elaborates the proofs with warnings treated as errors and has Lean’s kernel check the resulting declarations. Each audit collects transitive axiom dependencies from the checked environment, using the defining module to include private theorem names. It rejects new project axioms even if no result uses them. [Build entry point](../Bootstrap.lean)
 
 The audit accepts the three Lean foundations `propext`, `Classical.choice`, and `Quot.sound`. It counts theorem declarations, including generated helpers. Its output is a check of the compiled formal statements. The [correspondence table](CORRESPONDENCE.md) explains their mathematical relationship to the preprint.
 
