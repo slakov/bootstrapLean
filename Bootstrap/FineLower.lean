@@ -20,14 +20,13 @@ theorem degree_le_sites (d n : Nat) (hn : 3≤n) : 2*d+1 ≤ n^d := by
   | zero => decide
   | succ d ih => rw [Nat.pow_succ]; omega
 
-private theorem leaf_mass {a b d n H s : Nat} (hn : 3≤n) (hd : 0<d) (Hle : H≤d)
-    (test : LeafTest a b d H s) (F : Site d n → Prop)
+private theorem leaf_mass {a b d n H s h g : Nat} (hn : 3≤n) (hd : 0<d) (Hle : H≤d)
+    (test : d*(b*binomialTailWeight a b (2*d-H) (d-h*g-2*h-H)) ≤ s*(a+b)^(2*d-H+1)) (F : Site d n → Prop)
     (hf : ∀ y, ¬ F y → countOn F (neighbours y)≤H) (root x : Site d n) :
-    d*outwardWeight a b 5 (10+64*s) 0 F root x ≤ s*(a+b)^(n^d) := by
+    d*outwardWeight a b h g 0 F root x ≤ s*(a+b)^(n^d) := by
   have eq : (2*d-H+1)+(n^d-(2*d-H+1))=n^d := by have := degree_le_sites d n hn; omega
-  have bound := outward_leaf_bound hn a b 5 (10+64*s) H (by omega) F hf root x
+  have bound := outward_leaf_bound hn a b h g H (by omega) F hf root x
   have h := Nat.mul_le_mul_right ((a+b)^(n^d-(2*d-H+1))) test
-  change (d*(b*binomialTailWeight a b (2*d-H) (d-5*(10+64*s)-10-H)))*_ ≤ _ at h
   rw [Nat.mul_assoc s,←Nat.pow_add,eq] at h
   exact Nat.le_trans (Nat.mul_le_mul_left d bound) (by
     rw [←Nat.mul_assoc d]; exact h)
@@ -44,34 +43,35 @@ theorem gain {W T u r B f d z : Nat} (ht : 0<T) (hu : 0<u) (hr : 0<r)
     _ = T^r*((16*((2*d)*B))*2^f)^u := by rw [Nat.mul_pow (16*((2*d)*B)) (2^f),Nat.pow_mul]; ac_rfl
     _ ≤ _ := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left cheap u)
 
-/-- For every depth from 1 to 5 the exponent grows by another factor `s`.
-The level-zero bound applies to the same forced profiles. -/
-theorem five_generations {a b d n H s : Nat} (hn : 3≤n) (hd : 0<d) (hH : H≤d)
-    (hab : 0<a+b) (hs : 2≤s) (room : 32*d≤(64*s)*2^(s/2))
-    (test : LeafTest a b d H s) (F : Site d n → Prop)
+/-- For a fixed witness depth, each generation multiplies the rarity exponent
+by `s`. The two width budgets pay for the first amplification and for the
+maximum read multiplicity in subsequent generations. -/
+theorem marked_generations {a b d n H s h u : Nat} (hn : 3≤n) (hd : 0<d) (hH : H≤d)
+    (hab : 0<a+b) (hs : 2≤s) (baseRoom : 64*s≤u) (readRoom : 6*(h+1)*s≤u)
+    (room : 32*d≤u*2^(s/2))
+    (test : d*(b*binomialTailWeight a b (2*d-H) (d-h*(2*h+u)-2*h-H)) ≤ s*(a+b)^(2*d-H+1)) (F : Site d n → Prop)
     (hf : ∀ y, ¬ F y → countOn F (neighbours y)≤H) :
-    ∀ i, i≤5 → ∀ x : Site d n,
-      let w := weight a b _ (fun bits => marks neighbours (fun y=>seedSet bits y ∨ F y) d 5 (10+64*s) i x)
+    ∀ i, i≤h → ∀ x : Site d n,
+      let w := weight a b _ (fun bits => marks neighbours (fun y=>seedSet bits y ∨ F y) d h (2*h+u) i x)
       let T := (a+b)^(n^d)
       if i=0 then d*w≤s*T else w*2^(s^i)≤T := by
-  let g := 10+64*s
+  let g := 2*h+u
   let T := (a+b)^(n^d)
-  let u := 64*s
-  have ueq : g-2*5=u := by dsimp [g,u]; omega
+  have ueq : g-2*h=u := by dsimp [g]; omega
   have hT : 0<T := Nat.pow_pos hab
-  have hu : 0<u := by dsimp [u]; omega
-  have hg : 2*5<g := by dsimp [g]; omega
-  have all (i : Nat) (hi : i≤5) (root x : Site d n) :
-      if i=0 then d*outwardWeight a b 5 g i F root x≤s*T
-      else outwardWeight a b 5 g i F root x*2^(s^i)≤T := by
+  have hu : 0<u := by omega
+  have hg : 2*h<g := by dsimp [g]; omega
+  have all (i : Nat) (hi : i≤h) (root x : Site d n) :
+      if i=0 then d*outwardWeight a b h g i F root x≤s*T
+      else outwardWeight a b h g i F root x*2^(s^i)≤T := by
     induction i generalizing x with
-    | zero => exact leaf_mass hn hd hH test F hf root x
+    | zero => exact leaf_mass (h:=h) (g:=g) hn hd hH test F hf root x
     | succ i ih =>
       simp only [Nat.succ_ne_zero,if_false]
       by_cases e : i=0
       · subst i
         let B := s*T/d
-        have bound := outward_step_bound hn a b 5 g 0 B hab hg F root x (by
+        have bound := outward_step_bound hn a b h g 0 B hab hg F root x (by
           intro y _ _
           exact (Nat.le_div_iff_mul_le hd).mpr (by simpa [Nat.mul_comm d] using ih (by omega) y))
         rw [ueq] at bound
@@ -79,11 +79,11 @@ theorem five_generations {a b d n H s : Nat} (hn : 3≤n) (hd : 0<d) (hH : H≤d
         · have cap : d*B ≤ s*T := by simpa only [Nat.mul_comm d,B] using Nat.div_mul_le_self (s*T) d
           calc _ = 64*(d*B) := by rw [show (64:Nat)=16*(2*2) by decide]; simp [Nat.mul_assoc,Nat.mul_comm,Nat.mul_left_comm]
                _ ≤ 64*(s*T) := Nat.mul_le_mul_left _ cap
-               _ = _ := by dsimp [u]; ac_rfl
-        · dsimp [u]; simp; omega
+               _ ≤ _ := by simpa only [Nat.mul_assoc] using Nat.mul_le_mul_right T baseRoom
+        · simp; omega
       · let z := s^i
         let B := T/2^z
-        have bound := outward_step_bound hn a b 5 g i B hab hg F root x (by
+        have bound := outward_step_bound hn a b h g i B hab hg F root x (by
           intro y _ _
           exact (Nat.le_div_iff_mul_le (Nat.two_pow_pos z)).mpr (by simpa only [if_neg e] using ih (by omega) y))
         rw [ueq] at bound
@@ -97,27 +97,39 @@ theorem five_generations {a b d n H s : Nat} (hn : 3≤n) (hd : 0<d) (hH : H≤d
                _ = u*(B*2^(z/2+z/2)) := by rw [Nat.pow_add]; ac_rfl
                _ ≤ u*T := Nat.mul_le_mul_left _ (Nat.le_trans
                  (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide) (by omega : z/2+z/2 ≤z))) base)
-        · have read : 2*(i+2)≤12 := by omega
-          have zhalf : z≤3*(z/2) := by omega
+        · have read : 2*(i+2) ≤ 2*(h+1) := by omega
+          have zhalf : z ≤ 3*(z/2) := by omega
           calc _ = (z*(2*(i+2)))*s := by dsimp only [z]; rw [Nat.pow_succ]; ac_rfl
-               _ ≤ (3*(z/2)*12)*s := Nat.mul_le_mul_right _ (Nat.mul_le_mul zhalf read)
-               _ = 36*((z/2)*s) := by rw [show (36:Nat)=3*12 by decide]; ac_rfl
-               _ ≤ 64*((z/2)*s) := Nat.mul_le_mul_right _ (by decide)
-               _ = _ := by dsimp only [u]; ac_rfl
+               _ ≤ (3*(z/2)*(2*(h+1)))*s := Nat.mul_le_mul_right _ (Nat.mul_le_mul zhalf read)
+               _ = (6*(h+1)*s)*(z/2) := by rw [show (6:Nat)=3*2 by decide]; ac_rfl
+               _ ≤ u*(z/2) := Nat.mul_le_mul_right _ readRoom
+               _ = (z/2)*u := Nat.mul_comm ..
   intro i hi x
   have bound := all i hi x x
-  have mono : weight a b _ (fun bits => marks neighbours (fun y=>seedSet bits y ∨ F y) d 5 g i x)
-      ≤ outwardWeight a b 5 g i F x x := weight_mono (fun _ hm=>torus_outward hn x _ i hi hm)
+  have mono : weight a b _ (fun bits => marks neighbours (fun y=>seedSet bits y ∨ F y) d h g i x)
+      ≤ outwardWeight a b h g i F x x := weight_mono (fun _ hm=>torus_outward hn x _ i hi hm)
   by_cases hit : i=0 <;> simp only [hit,if_true,if_false] at bound ⊢
   · exact Nat.le_trans (Nat.mul_le_mul_left d (hit ▸ mono)) bound
   · exact Nat.le_trans (Nat.mul_le_mul_right _ mono) bound
 
-private theorem late_bound {a b d n H s : Nat} (hn : 3≤n) (hd : 0<d) (hH : H≤d)
+theorem five_generations {a b d n H s : Nat} (hn : 3≤n) (hd : 0<d) (hH : H≤d)
     (hab : 0<a+b) (hs : 2≤s) (room : 32*d≤(64*s)*2^(s/2))
-    (test : LeafTest a b d H s) (x : Site d n) :
-    weight a b _ (fun u => barrier neighbours (seedSet u) d 5 (10+64*s) 5 x ∧ ¬seedSet u x)*d ≤
-      5*s*(a+b)^(n^d) := by
-  let E (i : Nat) (u : Inputs d n) := marks neighbours (seedSet u) d 5 (10+64*s) i x
+    (test : LeafTest a b d H s) (F : Site d n → Prop)
+    (hf : ∀ y, ¬ F y → countOn F (neighbours y)≤H) :
+    ∀ i, i≤5 → ∀ x : Site d n,
+      let w := weight a b _ (fun bits => marks neighbours (fun y=>seedSet bits y ∨ F y) d 5 (10+64*s) i x)
+      let T := (a+b)^(n^d)
+      if i=0 then d*w≤s*T else w*2^(s^i)≤T := by
+  exact marked_generations (h:=5) (u:=64*s) hn hd hH hab hs (Nat.le_refl _) (by omega) room test F hf
+
+/-- Union bound over the first h generations of the empty-background barrier. -/
+theorem barrier_mass {a b d n H s h u : Nat} (hn : 3≤n) (hd : 0<d) (hH : H≤d)
+    (hab : 0<a+b) (hs : 2≤s) (baseRoom : 64*s≤u) (readRoom : 6*(h+1)*s≤u)
+    (room : 32*d≤64*s*2^(s/2))
+    (test : d*(b*binomialTailWeight a b (2*d-H) (d-h*(2*h+u)-2*h-H)) ≤ s*(a+b)^(2*d-H+1)) (x : Site d n) :
+    weight a b _ (fun bits => barrier neighbours (seedSet bits) d h (2*h+u) h x ∧ ¬seedSet bits x)*d ≤
+      h*s*(a+b)^(n^d) := by
+  let E (i : Nat) (bits : Inputs d n) := marks neighbours (seedSet bits) d h (2*h+u) i x
   let T := (a+b)^(n^d)
   let upper := s*T/d
   have coeff : d ≤ s*2^s := by
@@ -126,12 +138,12 @@ private theorem late_bound {a b d n H s : Nat} (hn : 3≤n) (hd : 0<d) (hH : H�
     rw [Nat.pow_succ,←Nat.mul_assoc]; rw [show (64*s)*2^(s/2)=32*((s*2^(s/2))*2) by
       rw [show (64:Nat)=32*2 by decide]; ac_rfl] at room
     omega
-  have bounds (i : Nat) (hi : i<5) : weight a b _ (E i) ≤ upper := by
+  have bounds (i : Nat) (hi : i<h) : weight a b _ (E i) ≤ upper := by
     have no (z : Site d n) : (∀ _ : ¬False, countOn (fun _ : Site d n => False) (neighbours z)≤H) := by
       have zero (xs : List (Site d n)) : countOn (fun _ => False) xs=0 := by
         induction xs with | nil => rfl | cons y ys ih => simp [countOn,ih]
       simp [zero]
-    have hh := five_generations hn hd hH hab hs room test (fun _ => False) no i (by omega) x
+    have hh := marked_generations hn hd hH hab hs baseRoom readRoom (Nat.le_trans room (Nat.mul_le_mul_right _ baseRoom)) test (fun _ => False) no i (by omega) x
     simp only [or_false] at hh
     apply (Nat.le_div_iff_mul_le hd).mpr
     by_cases h : i=0
@@ -142,14 +154,21 @@ private theorem late_bound {a b d n H s : Nat} (hn : 3≤n) (hd : 0<d) (hH : H�
       calc _ ≤ weight a b _ (E i)*(s*2^(s^i)) := Nat.mul_le_mul_left _ c
            _ = s*(weight a b _ (E i)*2^(s^i)) := by ac_rfl
            _ ≤ _ := Nat.mul_le_mul_left _ bb
-  have inc : weight a b _ (fun u => barrier neighbours (seedSet u) d 5 (10+64*s) 5 x ∧ ¬seedSet u x) ≤
-      weight a b _ (fun u => ∃ i, i<5 ∧ E i u) :=
+  have inc : weight a b _ (fun bits => barrier neighbours (seedSet bits) d h (2*h+u) h x ∧ ¬seedSet bits x) ≤
+      weight a b _ (fun u => ∃ i, i<h ∧ E i u) :=
     weight_mono (fun _ h => (barrier_iff.mp h.1).resolve_left h.2)
   calc
-    _ ≤ (5*upper)*d := Nat.mul_le_mul_right _ (Nat.le_trans inc (Growth.weight_some_lt _ _ _ E 5 upper bounds))
-    _ = 5*(upper*d) := by ac_rfl
-    _ ≤ 5*(s*T) := Nat.mul_le_mul_left _ (Nat.div_mul_le_self _ _)
+    _ ≤ (h*upper)*d := Nat.mul_le_mul_right _ (Nat.le_trans inc (Growth.weight_some_lt _ _ _ E h upper bounds))
+    _ = h*(upper*d) := by ac_rfl
+    _ ≤ h*(s*T) := Nat.mul_le_mul_left _ (Nat.div_mul_le_self _ _)
     _ = _ := by dsimp only [T]; ac_rfl
+
+private theorem late_bound {a b d n H s : Nat} (hn : 3≤n) (hd : 0<d) (hH : H≤d)
+    (hab : 0<a+b) (hs : 2≤s) (room : 32*d≤(64*s)*2^(s/2))
+    (test : LeafTest a b d H s) (x : Site d n) :
+    weight a b _ (fun u => barrier neighbours (seedSet u) d 5 (10+64*s) 5 x ∧ ¬seedSet u x)*d ≤
+      5*s*(a+b)^(n^d) := by
+  exact barrier_mass (h:=5) (u:=64*s) hn hd hH hab hs (Nat.le_refl _) (by omega) room test x
 
 private theorem fine_trace {d J K : Nat} (hd : 0<d) (hJ : J≤d) (hK : 730*(d*d)≤K) :
     ((2^(3^6))^d+1)^J ≤ 2^K := by

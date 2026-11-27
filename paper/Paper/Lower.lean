@@ -28,11 +28,14 @@ private theorem variance_shift {v d l L : ℝ} (v0 : 0 ≤ v) (vd : v ≤ d) (lp
     nlinarith [Real.sqrt_nonneg (d/l), sq_nonneg (√(d/l))]
   exact (sq_le_sq₀ (by positivity) (by positivity)).mp order
 
-private theorem lower_cut {d H K : ℕ} {p : UnitReal} (hd : 0<d) (hH : H ≤ d)
+theorem lower_cut_with_extra {d H K : ℕ} (extra : ℕ) {p : UnitReal} (hd : 0<d) (hH : H ≤ d)
     {hK : 0<K} (compact : Compact p K hK) (logLarge : 1 ≤ Real.log d)
-    (scale : (FineLower.shiftScale d:ℝ) ≤ 2*√((d:ℝ)/Real.log d)) (test : LowerTest d H (value p)) :
+    (scale : (FineLower.shiftScale d:ℝ) ≤ 2*√((d:ℝ)/Real.log d)) (test :
+      let N : ℝ := 2*d-H
+      let x := value p
+      (d:ℝ)-H-N*x ≥ √(N*x*(1-x)*Real.log d)+10001*√((d:ℝ)/Real.log d)+extra) :
     Cut false K p (fun a b => a*(2*d-H)+FineInversion.root ((2*d-H)*a*b*L d)
-      +5000*(a+b)*FineLower.shiftScale d ≤ (a+b)*(d-H)) := by
+      +5000*(a+b)*FineLower.shiftScale d+extra*(a+b) ≤ (a+b)*(d-H)) := by
   intro a b ha ab _ side
   let m : ℝ := a+b
   let q : ℝ := a/m
@@ -73,16 +76,24 @@ private theorem lower_cut {d H K : ℕ} {p : UnitReal} (hd : 0<d) (hH : H ≤ d)
     apply (sq_le_sq₀ (by positivity) (by positivity)).mp
     rw [mul_pow,rsqrt]; exact r2.trans scaled
   have nx := mul_le_mul_of_nonneg_left qx n0
-  change (d:ℝ)-H-N*x ≥ √(V*Real.log d)+10001*√((d:ℝ)/Real.log d) at test
-  have all : N*q+√(V*L d)+5000*(FineLower.shiftScale d:ℝ) ≤ d-H := by linarith
+  change (d:ℝ)-H-N*x ≥ √(V*Real.log d)+10001*√((d:ℝ)/Real.log d)+extra at test
+  have all : N*q+√(V*L d)+5000*(FineLower.shiftScale d:ℝ)+extra ≤ d-H := by linarith
   have raw := mul_le_mul_of_nonneg_right all mp.le
   have aN : N*q*m = N*a := by rw [mul_assoc,qa]
-  have answer : (a:ℝ)*N+r+5000*m*FineLower.shiftScale d ≤ m*(d-H) := by nlinarith only [raw,rle,aN]
+  have answer : (a:ℝ)*N+r+5000*m*FineLower.shiftScale d+extra*m ≤ m*(d-H) := by nlinarith only [raw,rle,aN]
   have ncast : ((2*d-H:ℕ):ℝ) = N := by rw [Nat.cast_sub (by omega)]; push_cast; rfl
   have hcast : ((d-H:ℕ):ℝ) = d-(H:ℝ) := Nat.cast_sub hH
   dsimp only [m] at answer
   rw [← ncast,← hcast] at answer
   exact_mod_cast answer
+
+private theorem lower_cut {d H K : ℕ} {p : UnitReal} (hd : 0<d) (hH : H ≤ d)
+    {hK : 0<K} (compact : Compact p K hK) (logLarge : 1 ≤ Real.log d)
+    (scale : (FineLower.shiftScale d:ℝ) ≤ 2*√((d:ℝ)/Real.log d)) (test : LowerTest d H (value p)) :
+    Cut false K p (fun a b => a*(2*d-H)+FineInversion.root ((2*d-H)*a*b*L d)
+      +5000*(a+b)*FineLower.shiftScale d ≤ (a+b)*(d-H)) := by
+  simpa only [Nat.zero_mul,Nat.add_zero] using lower_cut_with_extra 0 hd hH compact logLarge scale
+    (by simpa [LowerTest] using test)
 
 /-- The same analytic hypothesis supplies the window in all three
 fixed-density local conclusions of Proposition 4.3. -/

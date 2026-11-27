@@ -20,13 +20,13 @@ private theorem log_mul_cap {c d e : Nat} (hc : 0<c) (hd : 0<d) (he : 0<e) (less
     rw [show (1:Rat)/((1:Nat):Rat)=1 by decide +kernel] at high; grind
   exact_mod_cast hh
 
-private theorem mass_to_leaf {a b d H s r t w P : Nat} (hr : 0<r) (ht : 0<t)
+private theorem mass_to_leaf {a b d H s r t w P cutoff : Nat} (hr : 0<r) (ht : 0<t)
     (hw : 0<w) (hp : 0<P) (fit : w≤t) (var : (2*w*w)*(r+t)≤r*t)
-    (N : r+t=2*d-H) (cut : r ≤ d-5*(10+64*s)-10-H)
+    (N : r+t=2*d-H) (cut : r ≤ cutoff)
     (gap : 0<b*r-a*t)
     (decay : P*((r+t)^(r+t)*(a^r*b^t)) ≤ (r^r*t^t)*(a+b)^(r+t))
     (pref : 2*b*r*d ≤ s*(b*r-a*t)*w*P) :
-    LeafTest a b d H s := by
+    d*(b*binomialTailWeight a b (2*d-H) cutoff) ≤ s*(a+b)^(2*d-H+1) := by
   let J := r+t
   let G := b*r-a*t
   let M := r^r*t^t
@@ -34,7 +34,7 @@ private theorem mass_to_leaf {a b d H s r t w P : Nat} (hr : 0<r) (ht : 0<t)
   let B := binomialTailWeight a b J r
   have bound : G*w*M*B ≤ (2*b*r)*V := by
     exact Nat.le_trans (ModerateTail.tilted_tail_upper a b r t w hw fit var) (Nat.le_of_eq (by dsimp [V,J]; ac_rfl))
-  have shrink : binomialTailWeight a b (2*d-H) (d-5*(10+64*s)-10-H) ≤ B := by
+  have shrink : binomialTailWeight a b (2*d-H) (cutoff) ≤ B := by
     rw [←N]; exact weight_mono (fun _ h => Nat.le_trans cut h)
   apply Nat.le_trans (Nat.mul_le_mul_left d (Nat.mul_le_mul_left b shrink))
   have common : 0<(G*w*M)*P := Nat.mul_pos (Nat.mul_pos (Nat.mul_pos gap hw)
@@ -235,18 +235,18 @@ at all large dimensions uniformly over densities in `[1/K,1/2]`. The
 leading square root uses the unrounded variance and the integer natural
 logarithm. The square root is rounded down to an integer. -/
 private theorem leaf_at_effective (K : Nat) (hk : 0<K) :
-    ∃ D, ∀ d H a b, D≤d → H≤d → 0<a → a≤b → a+b≤K*a → (K-1)*a≤a+b →
+    ∃ D, ∀ d H a b extra, D≤d → H≤d → 0<a → a≤b → a+b≤K*a → (K-1)*a≤a+b →
       let N := 2*d-H
       let s := shiftScale d
       let L := logFloor d
-      a*N+root (N*a*b*L)+(5000*(a+b)*s)≤(a+b)*(d-H) →
-        LeafTest a b d H s := by
+      a*N+root (N*a*b*L)+(5000*(a+b)*s)+extra*(a+b)≤(a+b)*(d-H) →
+        d*(b*binomialTailWeight a b N (d-5*(10+64*s)-10-extra-H)) ≤ s*(a+b)^(N+1) := by
   let p₀ := 4096*K^2
   let c := logFloor (4*p₀^2)+12
   let B := c+192*(40*K)^3+80*K+16*K+2
   obtain ⟨D,window⟩ := square_window B
   refine ⟨D,?_⟩
-  intro d H a b hd hH ha half lower effective N s L balance
+  intro d H a b extra hd hH ha half lower effective N s L balance
   have hD := window d hd
   obtain ⟨lp,lb,room,low,up,root_big⟩ := hD
   change 1≤L at lp
@@ -318,23 +318,23 @@ private theorem leaf_at_effective (K : Nat) (hk : 0<K) :
   have base := uniform_root_cost (Z:=Z) (K:=K) (c:=c) za zb effective (offset_squared K hk) hk Nd up
   have affordable : h≤root (N*a*b*L)+(4096*Z*s)+2 := by
     dsimp only [h]; omega
-  have cutoff : r ≤ d-5*(10+64*s)-10-H := by
+  have cutoff : r ≤ d-5*(10+64*s)-10-extra-H := by
     apply Nat.le_of_mul_le_mul_right _ zp
     have loss : Z*(5*(10+64*s)+10+1) ≤ 381*Z*s := by
       have sc := Nat.le_mul_of_pos_right Z sp
       simp only [Nat.add_mul,Nat.mul_add,Nat.mul_assoc] at *
       grind
-    have main : a*N+root (N*a*b*L)+5000*Z*s ≤ Z*(d-H) := balance
+    have main : a*N+root (N*a*b*L)+5000*Z*s+extra*Z ≤ Z*(d-H) := balance
     have eqC : 5000*Z*s=4096*Z*s+904*Z*s := by grind
     have gz : 0<Z*s := Nat.mul_pos zp sp
-    have all : r*Z+(5*(10+64*s)+10)*Z≤(d-H)*Z := by
+    have all : r*Z+(5*(10+64*s)+10)*Z+extra*Z≤(d-H)*Z := by
       rw [Nat.mul_comm (d-H)]
       rw [eqC] at main
       rw [Nat.mul_comm Z (5*(10+64*s)+10+1),Nat.succ_mul] at loss
       have slack : 381*Z*s=381*(Z*s) := by ac_rfl
       have slack' : 904*Z*s=904*(Z*s) := by ac_rfl
       omega
-    rw [show d-5*(10+64*s)-10-H=(d-H)-(5*(10+64*s)+10) by omega,Nat.sub_mul]; omega
+    rw [show d-5*(10+64*s)-10-extra-H=(d-H)-(5*(10+64*s)+10+extra) by omega,Nat.sub_mul,Nat.add_mul (5*(10+64*s)+10) extra Z]; omega
   let x := root d
   let w := x/(8*K)
   let P := p₀*(x+1)
@@ -396,28 +396,28 @@ private theorem leaf_at_effective (K : Nat) (hk : 0<K) :
   exact mass_to_leaf rpos tpos wp pp fit (total.symm ▸ vw) (by dsimp [N] at total; exact total) cutoff
     (castG.symm ▸ gpos) rate (castG.symm ▸ pref)
 
-/-- The compensation constant 5000 is absolute. Only the dimension cutoff
-depends on the lower bound 1/K on the seed density. -/
-theorem leaf_absolute (K : Nat) :
-    ∃ D, ∀ d H a b, D≤d → H≤d → 0<a → a≤b → a+b≤K*a →
+/-- An additional integer loss in the leaf threshold is paid for by the
+same extra deficit in the balance. The base coefficient 5000 is absolute. -/
+theorem leaf_with_extra (K : Nat) :
+    ∃ D, ∀ d H a b extra, D≤d → H≤d → 0<a → a≤b → a+b≤K*a →
       let N := 2*d-H
       let s := shiftScale d
       let L := logFloor d
-      a*N+root (N*a*b*L)+5000*(a+b)*s≤(a+b)*(d-H) →
-        LeafTest a b d H s := by
-  let test (k d : Nat) := ∀ H a b, H≤d → 0<a → a≤b → a+b≤k*a → (k-1)*a≤a+b →
-    a*(2*d-H)+root ((2*d-H)*a*b*logFloor d)+5000*(a+b)*shiftScale d≤(a+b)*(d-H) →
-      LeafTest a b d H (shiftScale d)
+      a*N+root (N*a*b*L)+5000*(a+b)*s+extra*(a+b)≤(a+b)*(d-H) →
+        d*(b*binomialTailWeight a b N (d-5*(10+64*s)-10-extra-H)) ≤ s*(a+b)^(N+1) := by
+  let test (k d : Nat) := ∀ H a b extra, H≤d → 0<a → a≤b → a+b≤k*a → (k-1)*a≤a+b →
+    a*(2*d-H)+root ((2*d-H)*a*b*logFloor d)+5000*(a+b)*shiftScale d+extra*(a+b)≤(a+b)*(d-H) →
+      d*(b*binomialTailWeight a b (2*d-H) (d-5*(10+64*shiftScale d)-10-extra-H)) ≤ shiftScale d*(a+b)^(2*d-H+1)
   obtain ⟨D,run⟩ := uniform_cutoff test (K+1) (by
     intro k _
     by_cases kz : 0<k
     · obtain ⟨S,apply⟩ := leaf_at_effective k kz
-      exact ⟨S,fun d hd H a b => apply d H a b hd⟩
-    · refine ⟨0,fun _ _ _ a b _ pos _ bound => ?_⟩
+      exact ⟨S,fun d hd H a b extra => apply d H a b extra hd⟩
+    · refine ⟨0,fun _ _ _ a b _ _ pos _ bound => ?_⟩
       have zero : k=0 := by omega
       rw [zero,Nat.zero_mul] at bound; omega)
   refine ⟨D,?_⟩
-  intro d H a b hd hH ha hb hK N s L bal
+  intro d H a b extra hd hH ha hb hK N s L bal
   let k := (a+b)/a+1
   have up : a+b≤k*a := by
     have hi := Nat.lt_mul_div_succ (a+b) ha
@@ -427,7 +427,19 @@ theorem leaf_absolute (K : Nat) :
     have scale := Nat.div_mul_le_self (a+b) a
     have h := Nat.le_of_mul_le_mul_right (Nat.le_trans scale hK) ha
     dsimp only [k]; omega
-  exact run k cp d hd H a b hH ha hb up lo bal
+  exact run k cp d hd H a b extra hH ha hb up lo bal
+
+theorem leaf_absolute (K : Nat) :
+    ∃ D, ∀ d H a b, D≤d → H≤d → 0<a → a≤b → a+b≤K*a →
+      let N := 2*d-H
+      let s := shiftScale d
+      let L := logFloor d
+      a*N+root (N*a*b*L)+5000*(a+b)*s≤(a+b)*(d-H) →
+        LeafTest a b d H s := by
+  obtain ⟨D,run⟩ := leaf_with_extra K
+  refine ⟨D,?_⟩
+  intro d H a b hd hH ha half cap N s L test
+  simpa only [Nat.sub_zero] using run d H a b 0 hd hH ha half cap (by simpa using test)
 
 theorem leaf_from_balance (K : Nat) (_hk : 0<K) :
     ∃ C D, ∀ d H a b, D≤d → H≤d → 0<a → a≤b → a+b≤K*a →

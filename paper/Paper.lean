@@ -1,5 +1,12 @@
-import Paper.Lower
+import Paper.Density
+import Paper.Generations
 import Paper.Local
+import Paper.Lower
+import Paper.Manuscript
+import Paper.RealValues
+import Paper.Scales
+import Paper.Towers
+import Paper.Upper
 import Lean.Util.CollectAxioms
 import Lean.Elab.Command
 
